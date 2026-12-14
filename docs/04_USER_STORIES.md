@@ -7,6 +7,7 @@
 - Pri story je **priorita** a **odhad** prácnosti (**S** malá, **M** stredná, **L** veľká). **Must** = patrí do odovzdania (rozsah na 3 týždne), **Should** = verzia 1 po odovzdaní, **Could** = ak zostane čas. Stĺpec *Kedy* v prehľade to hovorí priamo.
 - **Akceptačné kritériá** sú zaškrtávacie políčka. Pri vývoji sa odškrtávajú, až keď je kritérium overené. Story je hotová, keď sú odškrtnuté všetky.
 - Pri kľúčových stories je navyše **príklad** v tvare *Daný stav → Akcia → Výsledok*.
+- Kritériá overujú automatické testy: pravidlá testy vo Vitest, obrazovky E2E testy v Playwright ([06, časť 10](06_TECHNICKY_NAVRH.md#10-testovacia-stratégia)). Kritérium so značkou *(ručne)* potrebuje skutočné zariadenie (ponuka Zdieľať, inštalácia, klávesnica) a overí sa ručne na Androide alebo Windowse.
 
 Jediný typ používateľa je **používateľ**, v prvom rade autor, ktorý appku používa na PC (pracovisko) a na mobile s Androidom (do vrecka). Stories US-8.x a US-10.1 sú z pohľadu **autora** projektu.
 
@@ -92,7 +93,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 - [ ] Bez aspoň jednej vyplnenej verzie sa karta neuloží a zobrazí sa hláška.
 - [ ] Jeden jazyk je na karte najviac raz.
 - [ ] Text prijme akékoľvek písmo (diakritika, ß, kana, kandži, azbuka).
-- [ ] Pri jazykoch s povinným členom (DE, ES) pole pripomenie, že podstatné mená sa zapisujú s členom (*der Apfel*, *la manzana*), pozri P-03.
+- [ ] Pri jazykoch so zoznamom členov (DE, ES) pole pripomenie, že podstatné mená sa zapisujú s členom (*der Apfel*, *la manzana*), pozri P-03.
 - [ ] Uložená karta je v zozname aj po zatvorení prehliadača.
 
 ### US-1.2 · Viac správnych tvarov
@@ -122,7 +123,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 - [ ] Úprava otvorí rovnaký formulár s vyplnenými údajmi; zmenu hneď vidno v detaile aj v zozname.
 - [ ] Jazykovú verziu možno z karty odobrať.
 - [ ] Zmazanie chce potvrdenie a zmaže aj históriu pokusov karty.
-- [ ] Po zmazaní sa na pár sekúnd zobrazí **Späť**.
+- [ ] Po zmazaní sa na 5 sekúnd zobrazí **Späť**.
 
 ### US-1.5 · Vlastný jazyk
 `Must` · `S`
@@ -153,12 +154,13 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 > Ako používateľ chcem jedným ťuknutím uložiť len samotné slovo, aby som ho zachytil hneď a doplnil neskôr.
 
 - [ ] Tlačidlo **+** je vpravo dole na obrazovkách Slovník, Inbox a Nastavenia a nezakrýva poslednú kartu.
-- [ ] Ťuknutie otvorí okno odspodu s jedným poľom; kurzor je v ňom a klávesnica sa otvorí sama.
+- [ ] Ťuknutie otvorí okno odspodu s jedným poľom a kurzorom v ňom; okno je pripravené na písanie do 0,5 s (NF-01).
+- [ ] Na Androide sa klávesnica otvorí sama. *(ručne)*
 - [ ] Enter alebo **Uložiť** zapíše slovo do Inboxu; prázdne pole sa neuloží.
 - [ ] Po uložení sa zobrazí „*Ferrum* uložené do Inboxu“ s tlačidlom **Späť**.
 - [ ] Okno sa zavrie krížikom, potiahnutím dole alebo klávesom Esc.
 - [ ] Na počítači je tlačidlo **+ Nové slovo** v bočnom paneli a okno otvorí aj klávesová skratka **N**.
-- [ ] Celé to trvá najviac 3 sekundy.
+- [ ] Stačí 1 ťuknutie na **+**, napísať slovo a Enter; slovo je uložené a hláška zobrazená do 0,5 s (NF-01).
 
 **Príklad**
 *Daný stav:* som v zozname slov na mobile.
@@ -212,11 +214,11 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem označiť slovo v ktorejkoľvek appke a cez Zdieľať ho poslať do Inboxu, aby som ho nemusel prepisovať.
 
-- [ ] Nainštalovaná appka sa na Androide zobrazí v ponuke **Zdieľať** ako „Môj slovník“.
+- [ ] Nainštalovaná appka sa na Androide zobrazí v ponuke **Zdieľať** ako „Môj slovník“. *(ručne)*
 - [ ] Zdieľaný text sa uloží rovno do Inboxu a zobrazí sa hláška s tlačidlami **Upraviť** a **Späť**.
 - [ ] Ak je slovo duplicitné, hláška to len oznámi, bez ďalšieho okna (P-04).
 - [ ] Appka prečíta text z ktoréhokoľvek poľa, ktoré zdieľajúca appka pošle (text, názov alebo odkaz).
-- [ ] Od označenia textu stačia 2 ťuknutia (Zdieľať, Môj slovník).
+- [ ] Od označenia textu stačia 2 ťuknutia (Zdieľať, Môj slovník). *(ručne)*
 - [ ] Ak zdieľam celú vetu, uloží sa celá a v Inboxe ju môžem skrátiť.
 - [ ] Funguje aj offline.
 
@@ -230,9 +232,10 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem mať ikonu „Nové slovo“ hneď po ruke, aby som slovo zapísal jedným ťuknutím bez hľadania appky.
 
-- [ ] **Android:** po podržaní ikony appky sa ukáže skratka **Nové slovo**; dá sa pripnúť na plochu ako samostatná ikona.
-- [ ] **Windows:** skratka **Nové slovo** je v ponuke po kliknutí pravým tlačidlom na ikonu appky v paneli úloh a v ponuke Štart.
-- [ ] Skratka otvorí appku rovno v okne Quick Add s fokusom v poli. Či sa klávesnica otvorí sama, závisí od Androidu a overí sa na telefóne.
+- [ ] **Android:** po podržaní ikony appky sa ukáže skratka **Nové slovo**; dá sa pripnúť na plochu ako samostatná ikona. *(ručne)*
+- [ ] **Windows:** skratka **Nové slovo** je v ponuke po kliknutí pravým tlačidlom na ikonu appky v paneli úloh a v ponuke Štart. *(ručne)*
+- [ ] Skratka otvorí appku rovno v okne Quick Add s fokusom v poli.
+- [ ] Či sa klávesnica otvorí sama, závisí od Androidu. *(ručne)*
 - [ ] Skutočný widget na ploche nie je súčasťou (vie ho len natívna appka).
 
 ### US-2.8 · Pravé tlačidlo v prehliadači na PC
@@ -240,10 +243,10 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem na PC označiť slovo na webovej stránke a cez pravé tlačidlo ho pridať do Inboxu, aby som nemusel prepínať okná.
 
-- [ ] Malé vlastné rozšírenie pre Edge a Chrome pridá do ponuky pravého tlačidla položku **Pridať do Inboxu** (len pri označenom texte).
+- [ ] Malé vlastné rozšírenie pre Edge a Chrome pridá do ponuky pravého tlačidla položku **Pridať do Inboxu** (len pri označenom texte). *(ručne)*
 - [ ] Slovo sa uloží do Inboxu appky v tom istom počítači a zobrazí sa potvrdenie.
 - [ ] Rozšírenie neposiela text nikam inam.
-- [ ] V iných programoch (Word, PDF) funguje Ctrl+C a v appke **N** a Ctrl+V.
+- [ ] V iných programoch (Word, PDF) funguje Ctrl+C a v appke **N** a Ctrl+V. *(ručne)*
 
 ---
 
@@ -259,7 +262,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 - [ ] Pri zapnutom **Zakryť preklady** (US-3.5) sa riadok s prekladmi skryje.
 - [ ] Zoradenie: najnovšie (predvolené) alebo abecedne.
 - [ ] Hore je počet kariet a koľko z nich je naučených (priečinok 5), napr. „248 slov · 61 naučených“. Podrobné štatistiky prídu neskôr (Moja knižnica).
-- [ ] Posúvanie je plynulé aj pri 5 000 kartách.
+- [ ] Pri 5 000 kartách má zoznam v stránke naraz najviac 50 riadkov, takže sa posúva plynulo (NF-02).
 - [ ] Slová z Inboxu v zozname nie sú.
 
 ### US-3.2 · Vyhľadávanie
@@ -269,7 +272,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 - [ ] Hľadá sa vo všetkých tvaroch všetkých verzií, v tagoch aj poznámke.
 - [ ] Veľkosť písmen a diakritika nehrajú rolu (*zelezo* nájde *železo*).
-- [ ] Výsledky sa ukazujú počas písania, do 1 sekundy aj pri 5 000 kartách.
+- [ ] Výsledky sa ukazujú počas písania, do 1 sekundy aj pri 5 000 kartách (NF-02).
 - [ ] Na počítači sa do hľadania dostanem klávesom **/**.
 - [ ] Ak sa nič nenájde, ponúkne sa „Pridať *hľadaný text* ako nové slovo“.
 
@@ -311,7 +314,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem začať precvičovať jedným ťuknutím, aby som sa mohol učiť hneď.
 
-- [ ] Záložka **Precvičiť** ukazuje počet kariet **Dnes na zopakovanie** (US-4.10) a veľké tlačidlo **Začať** s posledným režimom, spôsobom odpovede a filtrom.
+- [ ] Záložka **Precvičiť** ukazuje počet kariet **Dnes na zopakovanie** (US-4.10) a veľké tlačidlo **Začať** s posledným režimom, smerom a spôsobom odpovede.
 - [ ] Kolo má najviac zvolený počet otázok (5 / 10 / 20, predvolene 10); zvyšné karty na dnes ostanú na ďalšie kolo.
 - [ ] Do kola idú len karty podľa P-02.
 - [ ] Ak takých kariet nie je dosť, appka povie, koľko chýba, a ponúkne cestu do slovníka alebo Inboxu.
@@ -334,7 +337,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 - [ ] Pri každej otázke sa náhodne vyberie zdrojový a cieľový jazyk spomedzi verzií karty.
 - [ ] Zdrojový a cieľový jazyk nie sú nikdy rovnaké.
-- [ ] Pri filtri jazykov sa vyberá len z nich.
+- [ ] Pri filtri jazykov (US-4.4) sa vyberá len z nich.
 - [ ] Rovnaká dvojica jazykov nejde viac ako dvakrát za sebou, ak to karty dovolia.
 
 **Príklad**
@@ -451,7 +454,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 - [ ] Voľby: Svetlý / Tmavý / Podľa systému (predvolené).
 - [ ] Voľba sa zapamätá a platí všade.
-- [ ] Kontrast textu je dostatočný v oboch režimoch.
+- [ ] Kontrast textu spĺňa WCAG AA v oboch režimoch (NF-06).
 
 ### US-5.3 · Správa tagov
 `Could` · `S`
@@ -471,7 +474,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem appku používať bez internetu a bez registrácie, aby som sa mohol učiť kdekoľvek a moje dáta ostali u mňa.
 
-- [ ] Po prvom načítaní fungujú všetky funkcie verzie 1 aj v režime lietadlo.
+- [ ] Po prvom načítaní fungujú všetky funkcie aj bez siete (NF-03).
 - [ ] Nie je žiadna registrácia ani prihlasovanie.
 - [ ] Dáta slovníka sa neposielajú na žiadny server.
 - [ ] Appka požiada prehliadač o trvalé úložisko.
@@ -481,9 +484,9 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem mať appku na ploche, aby som ju otváral ako bežnú aplikáciu.
 
-- [ ] **Android:** Chrome ponúkne **Inštalovať aplikáciu**; appka sa potom zobrazí medzi ostatnými aplikáciami a v zozname posledných aplikácií.
-- [ ] **Windows:** inštalácia cez Edge alebo Chrome; appka sa otvára vo vlastnom okne a je v ponuke Štart.
-- [ ] Nainštalovaná sa otvára na celú obrazovku s vlastnou ikonou a názvom.
+- [ ] **Android:** Chrome ponúkne **Inštalovať aplikáciu**; appka sa potom zobrazí medzi ostatnými aplikáciami a v zozname posledných aplikácií. *(ručne)*
+- [ ] **Windows:** inštalácia cez Edge alebo Chrome; appka sa otvára vo vlastnom okne a je v ponuke Štart. *(ručne)*
+- [ ] Nainštalovaná sa otvára na celú obrazovku s vlastnou ikonou a názvom. *(ručne)*
 - [ ] V Nastaveniach je krátky návod na inštaláciu pre daný prehliadač.
 
 ### US-6.3 · Export slovníka
@@ -491,7 +494,8 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem slovník uložiť do súboru, aby som o neho neprišiel a mohol ho preniesť.
 
-- [ ] Nastavenia → **Exportovať** vytvorí súbor so slovníkom: na PC sa stiahne `moj-slovnik_RRRR-MM-DD.json`, na Androide sa otvorí systémové zdieľanie so súborom `.txt` s rovnakým obsahom (Chrome nedovolí zdieľať `.json`).
+- [ ] Nastavenia → **Exportovať** vytvorí súbor so slovníkom; na PC sa stiahne `moj-slovnik_RRRR-MM-DD.json`.
+- [ ] Na Androide sa otvorí systémové zdieľanie so súborom `.txt` s rovnakým obsahom (Chrome nedovolí zdieľať `.json`). *(ručne)*
 - [ ] Súbor obsahuje karty (aj z Inboxu), verzie, jazyky z databázy (Moje jazyky aj vlastné), tagy, históriu pokusov a verziu formátu; lokálne nastavenia (vzhľad, ID zariadenia) nie.
 - [ ] Ak zdieľanie súboru nie je dostupné, súbor sa stiahne.
 - [ ] V Nastaveniach vidím dátum posledného exportu a synchronizácie; pripomienka podľa P-10.
@@ -530,7 +534,7 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem pri probléme dostať jasnú správu namiesto zamrznutej obrazovky, aby som neprišiel o rozpísanú prácu.
 
-- [ ] Chyba úložiska (plné úložisko, súkromné okno prehliadača) ukáže zrozumiteľnú hlášku a radu.
+- [ ] Chyba úložiska (plné úložisko, súkromné okno prehliadača) ukáže hlášku, čo sa stalo a čo urobiť (napr. „Úložisko je plné. Exportuj slovník a uvoľni miesto.“).
 - [ ] Neočakávaná chyba ukáže „Niečo sa pokazilo“ s tlačidlom **Načítať znova**, nie bielu obrazovku.
 - [ ] Rozpísaný formulár sa pri chybe ukladania nestratí.
 
@@ -541,10 +545,10 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 - [ ] Mobil: spodná lišta, **+** v dosahu palca, veľkosť ovládacích prvkov podľa NF-06.
 - [ ] Android: systémové tlačidlo / gesto **Späť** zavrie otvorené okno alebo vráti na predchádzajúcu obrazovku; uprostred precvičovania sa najprv opýta, či ukončiť kolo.
-- [ ] Android: vzhľad podľa Material Design 3 (pozri [05](05_UI_A_OBRAZOVKY.md#40-android-a-iphone)).
+- [ ] Vzhľad podľa Material Design 3 cez tému MUI (pozri [05, časť 8](05_UI_A_OBRAZOVKY.md#8-vzhľad)). *(ručne)*
 - [ ] Počítač: navigácia v bočnom paneli a obsah v jednom strednom stĺpci, ktorý sa neroztiahne na celú šírku (zoznam a detail vedľa seba až vo verzii 1).
 - [ ] Klávesové skratky podľa [05, časť 7](05_UI_A_OBRAZOVKY.md#7-klávesové-skratky-počítač).
-- [ ] Každá hlavná akcia je najviac na 2 ťuknutia / kliknutia.
+- [ ] Každá hlavná akcia je najviac na 2 ťuknutia / kliknutia (NF-05).
 - [ ] Rozhranie je po slovensky, dátumy v tvare `7. 3. 2026`.
 
 ---
@@ -566,10 +570,10 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 > Ako autor chcem, aby bol návrh aplikácie spísaný prehľadne a na jednom mieste, aby som ho pri obhajobe vedel ukázať a zdôvodniť.
 
 - [x] README, CLAUDE.md a dokumenty 01–06 v priečinku `docs/`.
-- [x] Wireframy hlavných obrazoviek pre Android, iPhone a počítač ([05](05_UI_A_OBRAZOVKY.md#4-wireframy)).
+- [x] Wireframy hlavných obrazoviek pre Android a počítač ([05](05_UI_A_OBRAZOVKY.md#4-wireframy)).
 - [ ] Chýbajúce wireframy podľa zoznamu v [05, časť 9](05_UI_A_OBRAZOVKY.md#9-chýbajúce-wireframy).
 - [x] Technický návrh ([06](06_TECHNICKY_NAVRH.md)) a pokyny pre AI ([CLAUDE.md](../CLAUDE.md)) pred začiatkom vývoja.
-- [ ] Projekt v repozitári na GitHube.
+- [x] Projekt v repozitári na GitHube.
 
 ### US-8.3 · Ukážkové dáta a posun dňa
 `Must` · `S`
@@ -644,7 +648,8 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 > Ako používateľ chcem preniesť zmeny medzi mobilom a PC cez súbor, aby som mal na oboch zariadeniach ten istý slovník bez servera.
 
-- [ ] Tlačidlo **Odoslať zmeny** vytvorí synchronizačný súbor a otvorí zdieľanie (Quick Share, e-mail, Drive…).
+- [ ] Tlačidlo **Odoslať zmeny** vytvorí synchronizačný súbor; na PC sa stiahne.
+- [ ] Na Androide **Odoslať zmeny** otvorí zdieľanie (Quick Share, e-mail, Drive…). *(ručne)*
 - [ ] Na druhom zariadení **Importovať → Zlúčiť** zlúči zmeny podľa P-12; nič sa nestratí ani nezdvojí.
 - [ ] Po zlúčení appka ukáže súhrn (napr. „+5 nových slov, 3 upravené karty, 12 pokusov“) a ponúkne **Poslať zlúčený súbor späť**, aby mali obe zariadenia rovnaký stav.
 - [ ] V Nastaveniach je čas poslednej synchronizácie; pripomienka podľa P-10.
@@ -658,44 +663,12 @@ Pravidlá aplikácie (P-xx) sú zapísané len v [02, časť 7](02_SPECIFIKACIA.
 
 ## Nápady na neskôr
 
-Nie sú súčasťou verzie 1; poradie v rámci skupín nie je záväzné. Kam patria v čase, je v [01, časť 8](01_INICIATIVA.md#8-roadmap).
+Nie sú súčasťou verzie 1 a poradie nie je záväzné. Kam patria v čase, je v [01, časť 8](01_INICIATIVA.md#8-roadmap).
 
-**Moja knižnica**
-- Prehľad ako knižnica na Steame: koľko slov mám v ktorom jazyku, koľko je naučených (priečinok 5), rast v čase, najčastejšie chyby.
-- Voliteľne verejná stránka len na čítanie, ako ukážka toho, čo viem.
-
-**Motivácia a návyky**
-- *Daily:* krátka denná sada úloh; jazyky ako postavičky, ktoré kladú otázky a miešajú jazyky.
-- Streak a denné ciele (napr. 10 slov denne).
-- Achievementy a odznaky, náhodné výzvy.
-- Pripomienky na učenie. Vo webovej appke ich spoľahlivo v určitý čas pošle len server (Web Push), preto zatiaľ nie; nahrádza ich „Dnes na zopakovanie“ v appke.
-
-**Lepšie učenie**
-- Pokročilejší algoritmus opakovania (napr. SM-2) namiesto Leitnera.
-- Leitnerov priečinok pre každú dvojicu jazykov zvlášť.
-- Iné typy otázok: výber z možností, priraďovanie dvojíc.
-
-**AI**
-- AI cez API jedným klikom, skôr pre iných používateľov: len s **vlastným kľúčom používateľa**, uloženým v jeho zariadení, predvolene vypnuté (P-14). Kľúč autora nikdy v kóde.
-- Lokálny AI model na PC: nič neopustí počítač, kvalita býva slabšia.
-
-**Výslovnosť a hlas**
-- Výslovnosť ako text pri jazykovej verzii (napr. *[ˈæp.əl]*).
-- Prehratie výslovnosti (syntéza reči), vlastná nahrávka, neskôr vyhodnotenie výslovnosti.
-- Hlasové odpovede.
-
-**Pohodlie**
-- Pridanie odpovede ako ďalšieho správneho tvaru priamo z vyhodnotenia.
-
-**Platformy a zverejnenie**
-- iPhone verzia (wireframy sú pripravené, pozri [05, časť 4.0](05_UI_A_OBRAZOVKY.md#40-android-a-iphone)).
-- Google Play: webová appka zabalená ako Android aplikácia (TWA).
-- Skutočný widget na ploche (vyžaduje natívnu appku).
-
-**Dáta a synchronizácia**
-- Automatická synchronizácia cez Google Drive, skôr pre iných používateľov; autorovi stačí ručná (nemusí sa realizovať).
-- Kolekcie / balíčky slov a ich zdieľanie cez súbor.
-- Import z CSV alebo iných aplikácií (napr. Anki).
-- PIN, biometria, šifrovanie dát aj exportu.
-
-Pridanie slova fotoaparátom (OCR) z pôvodného zoznamu nahrádza LLM most: fotku strany dám svojmu LLM a výsledok vložím cez US-9.3.
+- **Moja knižnica:** prehľad ako knižnica na Steame (slová podľa jazykov, naučené, rast v čase, časté chyby), voliteľne verejná stránka len na čítanie.
+- **Motivácia:** Daily s jazykmi ako postavičkami, streak a denné ciele, odznaky. Pripomienky v určitý čas by potrebovali server (Web Push), zatiaľ ich nahrádza „Dnes na zopakovanie“.
+- **Lepšie učenie:** algoritmus SM-2, priečinok pre každú dvojicu jazykov, otázky s výberom možností.
+- **Pohodlie:** pridanie odpovede ako ďalšieho správneho tvaru priamo z vyhodnotenia.
+- **AI:** AI cez API len s vlastným kľúčom používateľa uloženým v jeho zariadení, predvolene vypnuté (P-14); lokálny model na PC.
+- **Výslovnosť a hlas:** výslovnosť ako text, prehratie, vlastná nahrávka, hlasové odpovede.
+- **Platformy a dáta:** iPhone (verzia 2), Google Play (TWA), skutočný widget, automatická synchronizácia cez Google Drive, balíčky slov, import z CSV alebo Anki.

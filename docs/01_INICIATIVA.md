@@ -17,13 +17,10 @@ Sedím pri počítači, čítam článok a narazím na *Schadenfreude*. Alebo so
 
 Takto to vyzerá u väčšiny ľudí, ktorí sa učia viac jazykov alebo odborných pojmov:
 
-- **Slovíčka sú všade a nikde:** zošity, poznámky, screenshoty, história prekladača.
-- **Prekladač nemá pamäť:** povie význam, ale nevie, čo už človek pozná.
-- **Jazykové aplikácie majú cudzí obsah:** vopred pripravené lekcie, nie slová, ktoré človek naozaj stretol.
+- **Slovíčka sú všade a nikde:** zošity, poznámky, screenshoty, história prekladača, a prekladač si nepamätá, čo človek už pozná.
+- **Jazykové aplikácie majú cudzí obsah:** pripravené lekcie, nie slová, ktoré človek naozaj stretol, a odborné pojmy (latinčina, chémia) sa do nich nezmestia.
 - **Všetko ide cez slovenčinu:** medzi angličtinou, nemčinou a španielčinou nevznikajú priame spojenia.
-- **Odborné pojmy nemajú kam ísť:** latinčina, chémia alebo biológia sa do bežných aplikácií nezmestia.
-- **Na zápis nie je čas:** keď človek slovo stretne, nechce vypĺňať formulár.
-- **PC a mobil žijú oddelene:** čo si človek zapíše v mobile, nemá na počítači, a naopak.
+- **Na zápis nie je čas** a čo si človek zapíše v mobile, nemá na počítači.
 
 ## 2. Vízia
 
@@ -35,7 +32,7 @@ Tri piliere:
 
 | Pilier | Čo znamená |
 | --- | --- |
-| **Zachyť** | Slovo sa uloží za pár sekúnd, kdekoľvek: tlačidlom + alebo zdieľaním z inej appky (vo verzii 1 aj pravým tlačidlom na PC). Čaká v Inboxe. |
+| **Zachyť** | Slovo sa uloží jedným ťuknutím na + a Enterom alebo zdieľaním z inej appky (vo verzii 1 aj pravým tlačidlom na PC). Čaká v Inboxe. |
 | **Spracuj** | Na PC sa slovo doplní o verzie v ďalších jazykoch, ručne alebo hromadne cez vlastné LLM (LLM most). |
 | **Precvič** | Appka každý deň povie, čo zopakovať (Leitnerov systém), a skúša klasicky aj krížom medzi jazykmi. |
 
@@ -49,11 +46,7 @@ Anki, Quizlet a podobné nástroje existujú a sú dobré. Napriek tomu staviam 
 
 Projekt tak spája dve veci naraz: predmet v škole a dlhodobý osobný cieľ.
 
-V čom sa Môj slovník od Anki líši v praxi:
-- je to rýchly zápisník slov so zachytávaním za pochodu a Inboxom, nie všeobecný nástroj na kartičky,
-- jedna karta drží všetky jazyky slova a precvičuje sa aj krížom medzi nimi,
-- Inbox sa dá hromadne spracovať cez vlastné LLM,
-- je jednoduchý a robený presne na jeden spôsob učenia.
+V praxi sa od Anki líši tým, že je to rýchly zápisník so zachytávaním za pochodu a Inboxom, jedna karta drží všetky jazyky slova a precvičuje sa aj krížom medzi nimi a Inbox sa dá hromadne spracovať cez vlastné LLM.
 
 ## 4. Pre koho
 
@@ -72,22 +65,18 @@ Appka je v prvom rade pre mňa a na začiatku budem pravdepodobne jediný použ�
 - **Tomáš, 24, programátor:** japončina popri práci; potrebuje kanu aj romaji a krátke precvičovanie na počítači.
 - **Eva, 21, študentka medicíny:** latinské, anglické a slovenské pojmy; potrebuje vlastné „jazyky“ a tagy podľa predmetov.
 
-Pre takýchto používateľov by bolo pohodlnejšie automatické synchronizovanie a AI cez API. Sú v roadmape ako možnosť, nie ako cieľ verzie 1.
-
-### Ďalší, ktorých sa projekt týka
-
-- **Vyučujúci:** hodnotí projekt, očakáva zrozumiteľný a obhájiteľný návrh.
+Pre nich by bola pohodlnejšia automatická synchronizácia a AI cez API; sú v roadmape ako možnosť, nie ako cieľ verzie 1. Projekt hodnotí aj **vyučujúci**, ktorý očakáva zrozumiteľný a obhájiteľný návrh.
 
 ## 5. Ciele a ako ich zmeriame
 
-**G1 · Zachytiť slovo za pár sekúnd**
-Meriame: v appke najviac 3 sekundy od ťuknutia na **+** po uloženie; z inej appky na Androide 2 ťuknutia (Zdieľať → Môj slovník).
+**G1 · Zachytiť slovo hneď**
+Meriame: 1 ťuknutie na **+**, slovo a Enter, appka odpovie do 0,5 s; z inej appky na Androide 2 ťuknutia (NF-01, E2E test).
 
 **G2 · Mať všetky slová na jednom mieste**
-Meriame: karta unesie ľubovoľný počet jazykov, tagy a poznámku; vyhľadanie trvá menej ako 1 sekundu aj pri 5 000 slovách.
+Meriame: karta unesie ľubovoľný počet jazykov, tagy a poznámku; vyhľadanie trvá menej ako 1 sekundu aj pri 5 000 slovách (NF-02).
 
 **G3 · Spracovať Inbox bez námahy**
-Meriame: 20 slov z Inboxu spracujem cez LLM most vrátane kontroly do 5 minút.
+Meriame: 20 slov z Inboxu spracujem cez LLM most vrátane kontroly do 5 minút (zmerané raz na konci fázy 7).
 
 **G4 · Učiť sa efektívne**
 Meriame: appka každý deň sama ukáže, čo zopakovať (Leitner); kolo sa spustí jedným ťuknutím a odpoveď sa vyhodnotí okamžite.
@@ -102,7 +91,7 @@ Meriame: režim Multilanguage Thinking sa pýta medzi ľubovoľnými dvoma jazyk
 Meriame: po synchronizácii sú zmeny z oboch zariadení na oboch; nič sa nestratí ani nezdvojí.
 
 **G8 · Súkromie a offline**
-Meriame: všetky funkcie verzie 1 fungujú v režime lietadlo a bez účtu; žiadne dáta neodchádzajú bez akcie používateľa.
+Meriame: všetky funkcie fungujú bez siete a bez účtu (NF-03); žiadne dáta neodchádzajú bez akcie používateľa (NF-04). Oboje overujú E2E testy.
 
 **G9 · Intuitívne ovládanie**
 Meriame: každá hlavná akcia je najviac na 2 ťuknutia alebo kliknutia; nový používateľ pridá a precvičí slovo bez návodu (test s 3 ľuďmi vo fáze 8, NF-05).
@@ -119,7 +108,7 @@ Rozsah má dve hranice. **Odovzdanie** sú všetky stories s prioritou Must (roz
 | Slovník: jazykové verzie, viac tvarov, tagy, poznámka, vlastné jazyky, duplicity | Ikona „Nové slovo“ na ploche | Automatický preklad v appke (*nikdy, appka nie je prekladač*) |
 | Quick Add, Inbox, zdieľanie z inej appky na Androide | Pravé tlačidlo v prehliadači na PC | AI cez API jedným klikom (len s vlastným kľúčom používateľa) |
 | LLM most s náhľadom | Zakrývanie prekladov | Automatická synchronizácia (Google Drive), skôr pre iných |
-| Zoznam s prekladmi a počtom naučených, hľadanie, filtre, detail | Filter precvičovania | iPhone verzia (wireframy sú pripravené) |
+| Zoznam s prekladmi a počtom naučených, hľadanie, filtre, detail | Filter precvičovania | iPhone verzia |
 | Precvičovanie: klasické aj Multilanguage Thinking, písaním aj kartičkami | Tmavý režim | Moja knižnica so štatistikami, Daily s postavičkami |
 | Leitnerov systém a „Dnes na zopakovanie“ | Správa tagov | Streak, denné ciele, achievementy, pripomienky |
 | Export, import so zlúčením, ručná synchronizácia | Vyplniť hneď, hromadné pridanie | Výslovnosť, hlasové odpovede |
@@ -128,53 +117,48 @@ Rozsah má dve hranice. **Odovzdanie** sú všetky stories s prioritou Must (roz
 
 ## 7. Kľúčové rozhodnutia
 
+Najdôležitejšie rozhodnutia a ich cena. Všetky rozhodnutia v poradí, ako padli, sú v [denníku v 02](02_SPECIFIKACIA.md#11-denník-rozhodnutí).
+
 | Rozhodnutie | Prečo | Čo za to platíme |
 | --- | --- | --- |
-| **Webová aplikácia (PWA) pre Windows a Android, iPhone neskôr** | Jeden kód pre PC aj mobil; mobil ešte nie je kúpený a appka tak pôjde na oboch systémoch; netreba obchod s appkami ani Mac. | Žiadny skutočný widget; pripomienky by potrebovali server; dáta žijú v prehliadači. |
-| **Dve zariadenia, dve roly** | PC je hlavné pracovisko, mobil je stále po ruke; každé je navrhnuté na svoju úlohu. | Treba navrhnúť a otestovať rozloženie pre PC aj pre mobil. |
+| **Webová aplikácia (PWA) pre Windows a Android, iPhone neskôr** | Jeden kód pre PC aj mobil, netreba obchod s appkami ani Mac. | Žiadny skutočný widget; pripomienky by potrebovali server; dáta žijú v prehliadači. |
 | **Offline-first, dáta lokálne** | Súkromie, nulové náklady na server, okamžitá odozva. | Synchronizácia sa musí riešiť súborom. |
-| **Synchronizácia súborom so zlučovaním, bez servera** | Funguje hneď, zadarmo a bez účtu; rovnaká logika neskôr zvládne aj automatický prenos. | Prenos je zatiaľ ručný. |
-| **LLM most cez schránku, bez API** | Žiadne kľúče ani náklady, funguje s akýmkoľvek LLM, používateľ vidí, čo odchádza. | Kopírovanie tam a späť; výsledok treba skontrolovať. |
-| **Appka sama neprekladá** | Je to osobný slovník, nie prekladač. | Preklady dodá používateľ alebo jeho LLM. |
-| **Leitnerov systém už v MVP** | Najjednoduchšie opakovanie v intervaloch; dáva každý deň dôvod appku otvoriť. | Menej presný ako pokročilé algoritmy (napr. SM-2). |
-| **Presné hodnotenie vrátane členov** | Cieľom je naučiť sa slovo napísať správne. | Je to prísnejšie, preto sa chyby v diakritike a veľkých písmenách len upozornia, bod sa započíta. |
-| **Jedna karta = jeden význam** | Jednoduchý a pochopiteľný model. | Slová s viacerými významami (*bank*) sú na viacerých kartách. |
-| **Všetky jazyky rovnocenné** | Umožňuje Multilanguage Thinking. | Treba pravidlo, ktorá verzia je názov karty (P-05). |
-| **Jeden dizajn: Material Design 3** | Prirodzený na Androide, dobrý aj na PC, menej práce. | iPhone verzia bude neskôr potrebovať úpravy ([05, časť 4.0](05_UI_A_OBRAZOVKY.md#40-android-a-iphone)). |
+| **Synchronizácia súborom so zlučovaním, bez servera** | Funguje hneď, zadarmo a bez účtu. | Prenos je zatiaľ ručný. |
+| **LLM most cez schránku, bez API** | Žiadne kľúče ani náklady, funguje s akýmkoľvek LLM a používateľ vidí, čo odchádza. | Kopírovanie tam a späť; výsledok treba skontrolovať. |
+| **Leitnerov systém už pri odovzdaní** | Najjednoduchšie opakovanie v intervaloch a denný dôvod appku otvoriť. | Menej presný ako pokročilé algoritmy (napr. SM-2). |
+| **Presné hodnotenie vrátane členov** | Cieľom je naučiť sa slovo napísať správne. | Je to prísne, preto sa diakritika a veľké písmená len upozornia a bod sa započíta. |
 | **React + TypeScript** (Vite, Dexie, MUI) | Najrozšírenejšie, AI ich pozná najlepšie, autor JavaScript trochu pozná. | Treba sa naučiť React; detaily v [06](06_TECHNICKY_NAVRH.md). |
-| **Automatické testy pravidiel** | Kód píše AI; testy zachytia, keď zmena pokazí niečo, čo už fungovalo. | Trochu viac kódu a času pri každej story. |
+| **Automatické testy pravidiel aj obrazoviek** | Kód píše AI; testy zachytia, keď zmena pokazí niečo, čo už fungovalo, a UI kritériá sa overia bez ručného klikania. | Viac kódu a času v každom behu. |
 
 ## 8. Roadmap
 
-**Odovzdanie** (3 týždne), po fázach; každá končí otestovaním na Androide aj Windowse. Dni a stories sú v [06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie).
+**Odovzdanie** (3 týždne) po fázach a v nich po malých behoch: jedno pravidlo alebo jedna story s testami. Dni, pravidlá a stories sú v [06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie).
 
-0. **Založenie:** projekt, repozitár, nasadenie na GitHub Pages a inštalácia na telefón hneď prvý deň
-1. **Jadro:** databáza s odvodenými ID, Moje jazyky, všetky pravidlá P-xx s testami, ukážkové dáta a posun dňa
+0. **Založenie a technická sonda:** projekt, nasadenie na GitHub Pages, inštalácia a overenie zdieľania, súborov a offline na telefóne a PC
+1. **Jadro:** databáza s odvodenými ID, Moje jazyky, pravidlá pre slovník a Leitnera, ukážkové dáta a posun dňa
 2. **Slovník:** karty, tvary, tagy, vlastné jazyky, duplicity
-3. **Zachytenie:** Quick Add, Inbox, zdieľanie na Androide, inštalácia
+3. **Zachytenie:** Quick Add, Inbox, zdieľanie na Androide, inštalácia, prvé E2E testy
 4. **Prehliadanie:** zoznam s prekladmi, hľadanie, filtre, detail
-5. **Precvičovanie:** Dnes na zopakovanie, oba režimy, hodnotenie, Leitner, kartičky
+5. **Precvičovanie:** hodnotenie odpovede, oba režimy, Leitner, kartičky
 6. **Dáta:** export, import so zlúčením, synchronizácia
 7. **LLM most**
-8. **Doladenie a overenie:** offline, prázdne stavy, chyby, rozloženie na PC, scenáre, test s 3 ľuďmi, príprava na obhajobu
+8. **Doladenie a overenie:** offline, prázdne stavy, chyby, rozloženie na PC, ručné kritériá, scenáre, test s 3 ľuďmi
 
-**Harmonogram:**
-
-| Týždeň | Fázy | Výsledok |
+| Týždeň | Fázy | Kontrolný bod na konci týždňa |
 | --- | --- | --- |
-| 1. | 0, 1, 2 | nasadená appka, dáta a všetky pravidlá s testami, slovník |
-| 2. | 3, 4, 5 | zachytenie a Inbox, prehliadanie, precvičovanie s Leitnerom |
-| 3. | 6, 7, 8 | export, import a synchronizácia, LLM most, doladenie, obhajoba |
+| 1. | 0, 1, 2 | sonda prešla, jadro má testy, v nainštalovanej appke sa dajú karty vytvoriť, upraviť a zmazať |
+| 2. | 3, 4, 5 | celý cyklus zachyť → spracuj → precvič funguje na telefóne aj PC |
+| 3. | 6, 7, 8 | synchronizácia, LLM most, overenie na zariadeniach, príprava na obhajobu |
 
-Deň v pláne je jeden pracovný blok (zhruba 3 až 4 hodiny). Ak je na konci druhého týždňa sklz viac ako 3 dni, platí **poistka** z [06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie): za odovzdanie sa presunú kartičky, úpravy textu v náhľade LLM mostu a rozloženie pre PC.
+Deň v pláne je jeden pracovný blok (zhruba 3 až 4 hodiny). Po každej fáze sa do plánu zapíše, kedy bola naozaj hotová. Ak je na kontrolnom bode 2. týždňa sklz viac ako 3 dni, platí **poistka** z 06: za odovzdanie sa presunú kartičky, úpravy textu v náhľade LLM mostu a rozloženie pre PC.
 
-**Verzia 1** (po odovzdaní): ikona „Nové slovo“, pravé tlačidlo v prehliadači, zakrývanie prekladov, filter precvičovania, tmavý režim, správa tagov, Vyplniť hneď, hromadné pridanie, na PC zoznam a detail vedľa seba.
+**Verzia 1** (po odovzdaní): druhý stĺpec tabuľky v časti 6.
 
-**Verzia 1.x:** Moja knižnica s podrobnými štatistikami a analytikou (pri odovzdaní je len počet slov a naučených slov), streak a denné ciele, pokročilejšie opakovanie (SM-2), výslovnosť.
+**Verzia 1.x:** Moja knižnica so štatistikami, streak a denné ciele, pokročilejšie opakovanie (SM-2), výslovnosť.
 
 **Verzia 2:** iPhone, Daily s postavičkami, zvuková výslovnosť, zabezpečenie (PIN, šifrovanie).
 
-**Možno, skôr pre iných používateľov:** automatická synchronizácia cez Google Drive, AI cez API jedným klikom (s vlastným kľúčom používateľa), lokálny AI model, zverejnenie v Google Play (TWA).
+**Možno, skôr pre iných používateľov:** automatická synchronizácia cez Google Drive, AI cez API s vlastným kľúčom používateľa, lokálny AI model, Google Play (TWA).
 
 ## 9. Riziká
 
@@ -184,35 +168,31 @@ Deň v pláne je jeden pracovný blok (zhruba 3 až 4 hodiny). Ak je na konci dr
 | Konflikt pri synchronizácii (tá istá karta upravená na dvoch zariadeniach) | Nízka | Nízky | Vyhrá novšia zmena (P-12); nové slová a pokusy sa nikdy nebijú. |
 | LLM vráti chybný preklad alebo člen | Stredná | Stredný | Náhľad pred uložením, upozornenie na podstatné mená v DE a ES bez člena; kontrola je súčasť učenia. |
 | Únik API kľúča (pri budúcom AI cez API) | Vysoká, ak by bol kľúč v kóde | Vysoký | Kľúč autora nikdy v kóde; len vlastný kľúč používateľa uložený v jeho zariadení (P-14). |
-| Rozsah projektu a sklz v harmonograme (víkendy, iné predmety) | Vysoká | Stredný | Jasná hranica odovzdania (Must), pravidlá hotové hneď v 1. týždni, rezerva a poistka v [06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie). |
+| Rozsah projektu a sklz v harmonograme (víkendy, iné predmety) | Vysoká | Stredný | Jasná hranica odovzdania (Must), malé behy, kontrolné body každý týždeň, rezerva a poistka v [06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie). |
 | Na obhajobe nie je čo ukázať z Leitnera (karta je naučená najskôr po ~15 dňoch) | Istá bez prípravy | Stredný | Režim vývojára s ukážkovými dátami a posunom dňa (US-8.3). |
 | Synchronizácia vytvorí duplicitné jazyky, tagy alebo verzie | Vysoká pri náhodných ID | Vysoký | Odvodené ID (P-12) a scenár D ako test. |
-| Správna odpoveď vyhodnotená ako chyba (iný platný preklad, synonymum) | Stredná | Stredný | Viac tvarov jednej verzie, „Počítať ako správne“, pridanie odpovede ako ďalšieho tvaru. |
+| Správna odpoveď vyhodnotená ako chyba (iný platný preklad, synonymum) | Stredná | Stredný | Viac tvarov jednej verzie a „Počítať ako správne“. |
 | Preplnené UI pri karte s mnohými jazykmi | Stredná | Stredný | Len vyplnené jazyky, Moje jazyky ako čipy, menej podstatné veci pod „Viac“. |
-| Zachytávanie mimo appky na iPhone nefunguje (Apple to webovým appkám nepovoľuje) | Istá, pre iPhone | Nízky vo verzii 1 | Verzia 1 je pre Android; na iPhone ostane **+** v appke a kopírovanie. |
+| Telefón sa správa inak, ako plán predpokladá (zdieľanie, súbory, úložisko) | Stredná | Vysoký | Technická sonda v dňoch 1 a 2, ešte pred stavbou funkcií. |
 
 ## 10. Kedy je funkcia hotová
 
 - [ ] Spĺňa všetky akceptačné kritériá svojej story v [04](04_USER_STORIES.md).
-- [ ] Je vyskúšaná na Androide (Chrome) a na Windowse (Edge alebo Chrome).
-- [ ] Funguje bez internetu.
-- [ ] Dodržiava pravidlá v [02](02_SPECIFIKACIA.md) (najmä hodnotenie odpovedí a synchronizáciu).
-- [ ] Pravidlá, ktorých sa zmena týka, majú automatické testy a `npm test` prechádza.
-- [ ] Texty sú po slovensky, dátumy v tvare `7. 3. 2026`.
-- [ ] Pri probléme appka ostane funkčná a zobrazí jasnú správu.
+- [ ] Testy pravidiel a E2E testy tokov, ktorých sa zmena týka, prechádzajú (`npm test`, `npm run test:e2e`).
+- [ ] Kritériá označené *(ručne)* sú overené na Androide (Chrome) alebo Windowse (Edge, Chrome).
+- [ ] Dodržiava pravidlá v [02](02_SPECIFIKACIA.md) a funguje bez internetu.
+- [ ] Texty sú po slovensky, dátumy v tvare `7. 3. 2026`; pri probléme appka ostane funkčná a zobrazí jasnú správu.
 - [ ] Dokumentácia je aktuálna; zmena pravidla sa najprv zapíše do 02.
 
 ## 11. Spôsob vývoja: s AI podľa špecifikácie
 
-Kód bude vznikať s pomocou AI podľa špecifikácie (po anglicky *spec-driven development*), teda nie náhodne „od oka“, ale presne podľa týchto dokumentov. Postup:
+Kód bude vznikať s pomocou AI podľa špecifikácie (po anglicky *spec-driven development*), teda presne podľa týchto dokumentov, nie „od oka“:
 
-1. **Dokumenty sú zadanie.** Čo appka robí a podľa akých pravidiel (02), ako vyzerá (05), kedy je čo hotové (04).
-2. **Pred prvým riadkom kódu** je hotový technický návrh ([06](06_TECHNICKY_NAVRH.md)) a pokyny pre AI ([CLAUDE.md](../CLAUDE.md)): technológie, architektúra, štruktúra kódu a pravidlá práce.
-3. **Kód vzniká po fázach** z roadmapy a v rámci nich **po jednej story**.
-4. **Pri každej story:** AI navrhne riešenie, napíše kód aj testy pravidiel a stručne vysvetlí, čo urobila. Autor spustí testy, overí akceptačné kritériá (odškrtne ich v 04) a zmenu uloží do Gitu.
-5. **Najprv dokument, potom kód.** Keď sa zmení pravidlo alebo rozhodnutie, zapíše sa do dokumentov a až potom do kódu.
-
-Kód vznikne neskôr; táto dokumentácia je prvý krok.
+1. **Dokumenty sú zadanie:** čo a podľa akých pravidiel (02), ako to vyzerá (05), kedy je čo hotové (04).
+2. **Pred prvým riadkom kódu** je hotový technický návrh ([06](06_TECHNICKY_NAVRH.md)) a pokyny pre AI ([CLAUDE.md](../CLAUDE.md)).
+3. **Kód vzniká po behoch:** jeden beh je jedno pravidlo alebo jedna story s testami a commitom. AI v ňom číta len story, jej pravidlá a príslušnú časť 06, nie celú dokumentáciu.
+4. **Po behu** autor spustí testy, ručne overí len kritériá označené *(ručne)*, odškrtne kritériá v 04 a zmenu uloží do Gitu.
+5. **Najprv dokument, potom kód:** zmena pravidla alebo rozhodnutia sa zapíše do dokumentov a až potom do kódu.
 
 ## 12. Ako vznikal návrh
 
@@ -223,5 +203,6 @@ Dokumentácia nevznikla naraz, ale v niekoľkých krokoch:
 3. **Kritické hodnotenie a prepracovanie:** pomenovanie slabých miest a ich riešenie: Leitnerov systém, LLM most, synchronizácia bez servera, zachytávanie mimo appky, presné hodnotenie s členmi, platformy Windows a Android, wireframy pre Android.
 4. **Review a technický návrh:** prísnejšie pravidlo pre naučené slová, počet naučených v hlavičke, harmonogram na 3 týždne, automatické testy, technický návrh ([06](06_TECHNICKY_NAVRH.md)) a pokyny pre AI ([CLAUDE.md](../CLAUDE.md)).
 5. **Nezávislá kontrola:** celú dokumentáciu skontroloval nezávislý AI review. Opravili sa diery v dátovom modeli pre synchronizáciu, Leitnerov systém, pravidlo hodnotenia, zdieľanie súboru na Androide, rozsah odovzdania a rozpory medzi dokumentmi; pribudli wireframy kartičky a náhľadu LLM mostu.
+6. **Hodnotenie repozitára:** po zverejnení na GitHube. Fáza 1 sa rozdelila na malé behy a pravidlá sa presunuli pred obrazovky, ktoré ich potrebujú; pribudla technická sonda, týždenné kontrolné body a porovnanie plánu so skutočnosťou; UI kritériá sú merateľné a overujú ich E2E testy; dokumentácia je kratšia a bez iPhone wireframov.
 
-Konkrétne rozhodnutia z krokov 3 až 5 a ich dôvody sú v [denníku rozhodnutí v 02](02_SPECIFIKACIA.md#11-denník-rozhodnutí).
+Konkrétne rozhodnutia z krokov 3 až 6 a ich dôvody sú v [denníku rozhodnutí v 02](02_SPECIFIKACIA.md#11-denník-rozhodnutí).

@@ -31,6 +31,8 @@ Tento dokument popisuje, čo musí Môj slovník vedieť a podľa akých pravidi
 | **Synchronizačný súbor** | Súbor s celým slovníkom, cez ktorý sa prenášajú zmeny medzi zariadeniami. |
 | **Zlúčenie** | Spojenie dát z dvoch zariadení podľa pravidla P-12. |
 | **PWA** | Webová aplikácia, ktorá sa dá nainštalovať ako bežná appka a funguje offline. |
+| **Beh** | Jedna úloha pre AI asistenta: jedno pravidlo alebo jedna story, jej testy a commit ([06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie)). |
+| **E2E test** | Automatický test, ktorý v prehliadači preklikne appku ako používateľ a overí výsledok (Playwright). |
 | **Odovzdanie / Verzia 1** | *Odovzdanie* je rozsah do termínu predmetu, teda všetky stories s prioritou Must. *Verzia 1* sú všetky stories v [04](04_USER_STORIES.md), aj Should a Could po odovzdaní. |
 
 ## 3. Zariadenia a kontext používania
@@ -54,104 +56,28 @@ Typické situácie:
 
 ## 4. Funkčné požiadavky
 
-Priorita: **M** = Must, patrí do odovzdania; **S** = Should, verzia 1 po odovzdaní; **C** = Could, ak zostane čas.
-
-### Slovník
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-01 | Používateľ vytvorí kartu s jednou alebo viacerými jazykovými verziami. | M | US-1.1 |
-| F-02 | Jazyková verzia môže mať viac správnych tvarov. | M | US-1.2 |
-| F-03 | Karta môže mať tagy a poznámku. | M | US-1.3 |
-| F-04 | Kartu možno upraviť a zmazať. | M | US-1.4 |
-| F-05 | Používateľ si vytvorí vlastný jazyk s kódom a prípadne členmi. | M | US-1.5 |
-| F-06 | Aplikácia upozorní na slovo, ktoré už v slovníku je (P-04). | M | US-1.6 |
-
-### Zachytenie a Inbox
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-07 | Tlačidlom **+** sa z hlavných obrazoviek uloží len samotné slovo. | M | US-2.1 |
-| F-08 | Viac slov sa dá pridať za sebou bez zatvárania okna. | M | US-2.2 |
-| F-09 | Navigácia ukazuje počet kariet v Inboxe. | M | US-2.3 |
-| F-10 | Karty v Inboxe sa dajú spracovať po jednom. | M | US-2.4 |
-| F-11 | Slovo sa dá vyplniť celé hneď pri pridaní. | C | US-2.5 |
-| F-12 | Na Androide sa slovo z inej appky uloží cez **Zdieľať → Môj slovník**. | M | US-2.6 |
-| F-13 | Ikona / skratka **Nové slovo** otvorí rovno Quick Add (Android plocha, Windows panel úloh). | S | US-2.7 |
-| F-14 | Na PC sa slovo z webovej stránky uloží pravým tlačidlom (rozšírenie prehliadača). | C | US-2.8 |
-
-### LLM most
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-15 | **Kopírovať pre LLM** skopíruje zadanie a slová z Inboxu. | M | US-9.1 |
-| F-16 | **Vložiť z LLM** načíta odpoveď a pred uložením ukáže náhľad. | M | US-9.2 |
-| F-17 | Rovnakým formátom sa dá hromadne pridať aj zoznam nových slov. | C | US-9.3 |
-
-### Prehliadanie
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-18 | Zoznam kariet ukazuje pri každej karte aj preklady a v hlavičke počet naučených. | M | US-3.1 |
-| F-19 | Vyhľadávanie vo všetkých jazykoch, tagoch a poznámkach. | M | US-3.2 |
-| F-20 | Filter podľa jazyka a tagu. | M | US-3.3 |
-| F-21 | Detail karty s Leitnerovým priečinkom. | M | US-3.4 |
-| F-22 | Zakrývanie a odkrývanie prekladov. | S | US-3.5 |
-
-### Precvičovanie
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-23 | Kolo sa spustí jedným ťuknutím. | M | US-4.1 |
-| F-24 | Klasický režim: zvolený zdrojový → cieľový jazyk. | M | US-4.2 |
-| F-25 | Multilanguage Thinking: náhodná dvojica jazykov pri každej otázke (P-07). | M | US-4.3 |
-| F-26 | Kolo možno obmedziť na jazyky a tagy. | S | US-4.4 |
-| F-27 | Písaná odpoveď sa okamžite vyhodnotí podľa P-03. | M | US-4.5 |
-| F-28 | Používateľ môže výsledok opraviť na správny. | M | US-4.6 |
-| F-29 | Na konci kola sa zobrazí výsledok, slová na zopakovanie a posuny v Leitnerovi. | M | US-4.7 |
-| F-30 | Každý pokus sa uloží ku karte. | M | US-4.8 |
-| F-31 | Karty sa opakujú podľa Leitnerovho systému (P-11). | M | US-4.9 |
-| F-32 | Appka ukazuje počet kariet „Dnes na zopakovanie“. | M | US-4.10 |
-| F-33 | Okrem písania sa dá odpovedať aj kartičkami (otoč a ohodnoť sa). | M | US-4.11 |
-
-### Nastavenia
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-34 | Výber a poradie Mojich jazykov, členy pri jazyku. | M | US-5.1 |
-| F-35 | Svetlý, tmavý alebo systémový vzhľad. | S | US-5.2 |
-| F-36 | Premenovanie, zlúčenie a zmazanie tagov. | C | US-5.3 |
-
-### Dáta, offline a synchronizácia
-
-| ID | Požiadavka | Prior. | Story |
-| --- | --- | --- | --- |
-| F-37 | Všetky funkcie fungujú bez internetu a bez účtu. | M | US-6.1 |
-| F-38 | Aplikácia sa dá nainštalovať na Windows a Android. | M | US-6.2 |
-| F-39 | Export celého slovníka do súboru. | M | US-6.3 |
-| F-40 | Import zo súboru s voľbou Nahradiť všetko / Zlúčiť. | M | US-6.4 |
-| F-41 | Dáta sú od začiatku pripravené na synchronizáciu (ID, čas zmeny, označenie zmazania). | M | US-10.1 |
-| F-42 | Ručná synchronizácia medzi PC a mobilom cez súbor. | M | US-10.2 |
-| F-43 | Režim vývojára: ukážkové dáta a posun dňa na testovanie a obhajobu. | M | US-8.3 |
+Funkčné požiadavky sú user stories v [04](04_USER_STORIES.md): každá má prioritu, rozsah (odovzdanie alebo verzia 1) a akceptačné kritériá. Po oblastiach ich zhŕňajú epicy v [03](03_EPICY.md). Sú zapísané len tam, aby sa priority a kritériá nedali zmeniť na dvoch miestach.
 
 ## 5. Nefunkčné požiadavky
 
+Každá požiadavka má merateľnú hranicu a spôsob overenia. Automaticky sa overuje všetko, čo prehliadač dokáže; ručne len to, čo potrebuje skutočné zariadenie alebo ľudí ([06, časť 10](06_TECHNICKY_NAVRH.md#10-testovacia-stratégia)).
+
 | ID | Oblasť | Požiadavka | Ako overíme |
 | --- | --- | --- | --- |
-| NF-01 | Rýchlosť zachytenia | Quick Add od ťuknutia po uloženie ≤ 3 s; z inej appky na Androide 2 ťuknutia. | Stopky, 10 pokusov (fáza 8). |
-| NF-02 | Výkon | Vyhľadávanie < 1 s, plynulé posúvanie pri 5 000 kartách. | Testovací slovník s 5 000 kartami. |
-| NF-03 | Offline | Všetky funkcie odovzdania fungujú bez siete. | Režim lietadlo. |
-| NF-04 | Súkromie | Žiadne dáta neodchádzajú zo zariadenia bez výslovnej akcie používateľa (synchronizácia, LLM most). | Kontrola sieťovej komunikácie v prehliadači. |
-| NF-05 | Použiteľnosť | Hlavné akcie najviac na 2 ťuknutia; nový používateľ zvládne základy bez návodu. | Test s 3 ľuďmi, ktorí appku nepoznajú (fáza 8). |
-| NF-06 | Prístupnosť | Ovládacie prvky na Androide aspoň 48 × 48 dp, na PC aspoň 44 × 44 px; kontrast podľa WCAG AA. | Kontrola v nástrojoch prehliadača. |
-| NF-07 | Kompatibilita | Windows 10/11 s Edge alebo Chrome a Android 10+ s Chrome. iPhone nie je súčasťou verzie 1. | Ručný test na reálnom PC a Androide. |
-| NF-08 | Písma | Ľubovoľné Unicode písmo v slovách (diakritika, ß, kana, kandži, azbuka). | Testovacie slová v 6 písmach. |
-| NF-09 | Spoľahlivosť | Pri chybe appka nespadne; import aj zlúčenie prebehnú celé alebo vôbec. | Pokazený súbor, plné úložisko, prerušené zlúčenie. |
-| NF-10 | Jazyk UI | Rozhranie po slovensky, dátumy `7. 3. 2026`. | Prechod všetkých obrazoviek. |
-| NF-11 | Správanie ako Android appka | Nainštalovaná appka sa otvára na celú obrazovku z ikony; systémové tlačidlo / gesto Späť funguje podľa [05, časť 2](05_UI_A_OBRAZOVKY.md#2-navigácia). | Test na reálnom Androide. |
-| NF-12 | Synchronizácia | Zlúčenie dvoch slovníkov s 5 000 kartami trvá < 3 s; nič sa nestratí ani nezdvojí (P-12). | Test s vygenerovanými dátami na dvoch zariadeniach. |
+| NF-01 | Rýchlosť zachytenia | Quick Add: 1 ťuknutie na **+**, napísanie slova a Enter. Okno je pripravené na písanie do 0,5 s a slovo je po Enter uložené s hláškou do 0,5 s. Z inej appky na Androide 2 ťuknutia. | E2E test (kroky a časy); Zdieľať ručne na Androide. |
+| NF-02 | Výkon | Pri 5 000 kartách sa výsledky hľadania ukážu do 1 s a zoznam má v stránke naraz najviac 50 riadkov. | E2E test so slovníkom s 5 000 kartami. |
+| NF-03 | Offline | Všetky funkcie odovzdania fungujú bez siete. | E2E test bez siete; ručne režim lietadlo. |
+| NF-04 | Súkromie | Žiadne dáta neodchádzajú zo zariadenia bez výslovnej akcie používateľa (synchronizácia, LLM most). | E2E test: počas tokov žiadna požiadavka mimo adresy appky. |
+| NF-05 | Použiteľnosť | Hlavné akcie (pridať, hľadať, precvičiť, Inbox) sú najviac na 2 ťuknutia z hlavnej obrazovky. Traja ľudia, ktorí appku nepoznajú, bez pomoci pridajú slovo, spracujú ho a odohrajú kolo. | Ťuknutia: E2E test. Úlohy: test s 3 ľuďmi (deň 20); pri každej úlohe sa zapíše, či ju zvládli bez pomoci, čas a kde sa zasekli. |
+| NF-06 | Prístupnosť | Ovládacie prvky na Androide aspoň 48 × 48 dp, na PC aspoň 44 × 44 px; kontrast podľa WCAG AA. | E2E test: rozmery prvkov a kontrola axe. |
+| NF-07 | Kompatibilita | Windows 10/11 s Edge alebo Chrome a Android 10+ s Chrome. | Ručný test na reálnom PC a Androide. |
+| NF-08 | Písma | Ľubovoľné Unicode písmo v slovách (diakritika, ß, kana, kandži, azbuka). | Testy so slovami v 6 písmach. |
+| NF-09 | Spoľahlivosť | Pri chybe appka nespadne; import aj zlúčenie prebehnú celé alebo vôbec. | Testy databázy: pokazený súbor, prerušené zlúčenie; plné úložisko E2E testom so simulovanou chybou. |
+| NF-10 | Jazyk UI | Rozhranie po slovensky, dátumy `7. 3. 2026`. | Texty len v `src/texts/sk.ts`; test formátu dátumu. |
+| NF-11 | Správanie ako Android appka | Nainštalovaná appka sa otvára na celú obrazovku z ikony; systémové tlačidlo / gesto Späť funguje podľa [05, časť 2](05_UI_A_OBRAZOVKY.md#2-navigácia). | Späť: E2E test cez históriu prehliadača; zvyšok ručne na Androide. |
+| NF-12 | Synchronizácia | Zlúčenie dvoch slovníkov s 5 000 kartami trvá < 3 s; nič sa nestratí ani nezdvojí (P-12). | Test databázy s vygenerovanými dátami; na telefóne raz ručne (deň 20). |
 | NF-13 | Bezpečnosť | Kód appky nikdy neobsahuje API kľúč ani iné tajomstvo autora (P-14). | Kontrola kódu pred každým zverejnením. |
-| NF-14 | Testovateľnosť | Každé pravidlo P-xx je v kóde samostatná funkcia s automatickými testami; testy prechádzajú pred každým uložením do Gitu. | `npm test` ([06, časť 10](06_TECHNICKY_NAVRH.md#10-testovacia-stratégia)). |
+| NF-14 | Testovateľnosť | Každé pravidlo P-xx je samostatná funkcia s testami a hlavné toky majú E2E testy; všetky testy prechádzajú pred každým uložením do Gitu. | `npm test`, `npm run test:e2e` ([06, časť 10](06_TECHNICKY_NAVRH.md#10-testovacia-stratégia)). |
 
 ## 6. Konceptuálny dátový model
 
@@ -377,12 +303,8 @@ Podstatné mená v DE a ES vždy s členom (der/die/das, el/la). JP: písmo / ro
 - Chrome na Androide nedovolí zdieľať súbor `.json`, preto sa synchronizačný súbor na mobile odosiela ako `.txt` (obsah je rovnaký).
 - Appka neprekladá a nevolá žiadne AI API (LLM most ide cez schránku).
 - Webová appka nevie vytvoriť skutočný widget na ploche ani bez servera spoľahlivo poslať pripomienku v určitý čas.
-- Na iPhone nemôže byť webová appka v ponuke Zdieľať (aj preto je verzia 1 pre Android).
-- Windows nezobrazuje emoji vlajok, preto jazyky v appke označuje skratka a farba, nie vlajka.
-- Rozšírenie pre pravé tlačidlo (verzia 1) funguje na webových stránkach v Edge a Chrome a pri každom slove otvorí novú kartu prehliadača.
-- Slovo do Inboxu sa dá pridať aj odkazom (zdieľanie, skratka, rozšírenie). Takýto odkaz vie vytvoriť aj iná stránka; appka však vždy len pridá slovo do Inboxu a ukáže ho s možnosťou **Späť**, nič nezmaže ani neodošle.
 - Prehliadač alebo používateľ môže lokálne dáta zmazať; poistkou je druhé zariadenie a export.
-- Export aj synchronizačný súbor sú čitateľné a nie sú šifrované.
+- Ďalšie technické obmedzenia sú v [06, časť 13](06_TECHNICKY_NAVRH.md#13-známe-obmedzenia).
 
 **Predpoklady**
 - Používateľ má aktuálny Edge alebo Chrome a pri prvom otvorení internet.
@@ -399,38 +321,41 @@ Podstatné mená v DE a ES vždy s členom (der/die/das, el/la). JP: písmo / ro
 | Q3 | Ako čo najviac zjednodušiť ručnú synchronizáciu? | Jedno tlačidlo „Odoslať zmeny“, po zlúčení ponuka poslať súbor späť, pripomienka (P-10). | Fáza 6 |
 | Q4 | Automatická synchronizácia cez Google Drive? | Zatiaľ ručne, aj za cenu menšieho pohodlia. Automatická príde, až keď ručná bude autora naozaj otravovať, alebo keď bude appku používať aj niekto iný. | Po verzii 1 |
 | Q5 | Ktoré AI API a či vôbec? | Len s vlastným kľúčom používateľa (P-14); prípadne lokálny model na PC. | Po verzii 1 |
-| Q6 | iPhone: ponechať Material dizajn, alebo prispôsobiť iOS? | Rozhodne sa pri iPhone verzii ([05, časť 4.0](05_UI_A_OBRAZOVKY.md#40-android-a-iphone)). | Verzia 2 |
 
 ## 11. Denník rozhodnutí
 
-Rozhodnutia v poradí, v akom padli. Ako návrh vznikal, je v [01, časť 12](01_INICIATIVA.md#12-ako-vznikal-návrh).
+Rozhodnutia v poradí, v akom padli. Stĺpec *Krok* je krok vzniku návrhu z [01, časť 12](01_INICIATIVA.md#12-ako-vznikal-návrh).
 
-| # | Rozhodnutie | Dôvod | Kedy |
+| # | Rozhodnutie | Dôvod | Krok |
 | --- | --- | --- | --- |
-| R-01 | PWA pre Windows a Android, iPhone neskôr | PC je hlavné zariadenie; mobil ešte nie je kúpený a PWA pôjde na oboch systémoch. | prepracovanie po hodnotení |
-| R-02 | Dve zariadenia, dve roly: PC pracovisko, mobil do vrecka | Autor trávi väčšinu času na PC. | prepracovanie po hodnotení |
-| R-03 | Odpoveď musí byť presná vrátane člena (DE, ES); diakritika a veľké písmená = bod s upozornením | Cieľom je naučiť sa slovo správne napísať (P-03). | prepracovanie po hodnotení |
-| R-04 | Leitnerov systém v MVP; karta v priečinku 5 je naučená | Efektívne učenie a denný dôvod otvoriť appku (P-11). | prepracovanie po hodnotení |
-| R-05 | Na mobile písanie aj kartičky | Rýchle precvičovanie na cestách. | prepracovanie po hodnotení |
-| R-06 | Synchronizácia súborom bez servera; Google Drive možno neskôr, skôr pre iných | Bez nákladov a účtov; autorovi stačí ručná (P-12). | prepracovanie po hodnotení |
-| R-07 | LLM most cez schránku, bez API | Žiadne kľúče ani náklady; AI cez API len do budúcna s vlastným kľúčom používateľa (P-13, P-14). | prepracovanie po hodnotení |
-| R-08 | Jeden dizajn: Material Design 3 | Prirodzený na Androide, menej práce. | prepracovanie po hodnotení |
-| R-09 | Zoznam slov ukazuje preklady, tagy sú v detaile | Význam slova má byť vidieť bez otvárania karty. | prepracovanie po hodnotení |
-| R-10 | Pravidlá sú zapísané len v 02 | Jedno miesto na zmenu, dokumenty si neprotirečia. | prepracovanie po hodnotení |
-| R-11 | Do priečinka 5 (naučená) len presnou písanou odpoveďou | „Naučené“ má znamenať, že slovo viem napísať správne (P-11). | review a technický návrh |
-| R-12 | V hlavičke slovníka počet slov a naučených slov; podrobná analytika neskôr | Pocit knižnice už pri odovzdaní. | review a technický návrh |
-| R-13 | React + TypeScript, Vite, Dexie, MUI, Vitest | Najrozšírenejší stack s najlepšou podporou AI; autor JavaScript trochu pozná. Detaily v [06](06_TECHNICKY_NAVRH.md). | review a technický návrh |
-| R-14 | Pravidlá majú automatické testy | Zmeny od AI nesmú potichu pokaziť to, čo už fungovalo (NF-14). | review a technický návrh |
-| R-15 | Harmonogram na 3 týždne | Termín predmetu ([01, časť 8](01_INICIATIVA.md#8-roadmap)). | review a technický návrh |
-| R-16 | ID jazykov, tagov a verzií sú odvodené (kód, názov, karta + jazyk); stav karty a priečinok sa neukladajú | Synchronizácia nesmie vytvárať duplicity ani rozbiť stav karty (P-01, P-12). | nezávislá kontrola |
-| R-17 | Karta opúšťa Inbox až s dvoma verziami | Karta s jedným jazykom sa nedá precvičovať a mimo Inboxu by sa stratila (P-01). | nezávislá kontrola |
-| R-18 | Leitner posúva len karty, ktoré sú na rade; opravená odpoveď najviac do priečinka 4 | Precvičovanie navyše nesmie skracovať opakovanie a horšia odpoveď nesmie byť výhodnejšia (P-11). | nezávislá kontrola |
-| R-19 | P-03 doplnené: čo je diakritika, ß ako ss, zoznamy členov, preklep podľa dĺžky slova, interpunkcia | Pravidlo musí byť jednoznačné pre kód aj testy. | nezávislá kontrola |
-| R-20 | Synchronizačný súbor sa na Androide zdieľa ako `.txt` | Chrome nedovolí zdieľať `.json`. | nezávislá kontrola |
-| R-21 | Must = odovzdanie; Should a Could až po odovzdaní | Jedna jasná hranica namiesto „minima“ a „verzie 1“ ([04](04_USER_STORIES.md)). | nezávislá kontrola |
-| R-22 | Jazyk označuje skratka a farba, nie vlajka | Windows nezobrazuje emoji vlajok. | nezávislá kontrola |
-| R-23 | Dlhý zoznam sa vykresľuje virtualizovane; poradie jazykov sa mení šípkami | Plynulosť pri 5 000 kartách (NF-02) bez knižnice na ťahanie. | nezávislá kontrola |
-| R-24 | Režim vývojára s ukážkovými dátami a posunom dňa | Leitner sa dá otestovať a na obhajobe ukázať bez čakania 15 dní (US-8.3). | nezávislá kontrola |
+| R-01 | PWA pre Windows a Android, iPhone neskôr | PC je hlavné zariadenie; mobil ešte nie je kúpený a PWA pôjde na oboch systémoch. | 3 |
+| R-02 | Dve zariadenia, dve roly: PC pracovisko, mobil do vrecka | Autor trávi väčšinu času na PC. | 3 |
+| R-03 | Odpoveď musí byť presná vrátane člena (DE, ES); diakritika a veľké písmená = bod s upozornením | Cieľom je naučiť sa slovo správne napísať (P-03). | 3 |
+| R-04 | Leitnerov systém v MVP; karta v priečinku 5 je naučená | Efektívne učenie a denný dôvod otvoriť appku (P-11). | 3 |
+| R-05 | Na mobile písanie aj kartičky | Rýchle precvičovanie na cestách. | 3 |
+| R-06 | Synchronizácia súborom bez servera; Google Drive možno neskôr, skôr pre iných | Bez nákladov a účtov; autorovi stačí ručná (P-12). | 3 |
+| R-07 | LLM most cez schránku, bez API | Žiadne kľúče ani náklady; AI cez API len do budúcna s vlastným kľúčom používateľa (P-13, P-14). | 3 |
+| R-08 | Jeden dizajn: Material Design 3 | Prirodzený na Androide, menej práce. | 3 |
+| R-09 | Zoznam slov ukazuje preklady, tagy sú v detaile | Význam slova má byť vidieť bez otvárania karty. | 3 |
+| R-10 | Pravidlá sú zapísané len v 02 | Jedno miesto na zmenu, dokumenty si neprotirečia. | 3 |
+| R-11 | Do priečinka 5 (naučená) len presnou písanou odpoveďou | „Naučené“ má znamenať, že slovo viem napísať správne (P-11). | 4 |
+| R-12 | V hlavičke slovníka počet slov a naučených slov; podrobná analytika neskôr | Pocit knižnice už pri odovzdaní. | 4 |
+| R-13 | React + TypeScript, Vite, Dexie, MUI, Vitest | Najrozšírenejší stack s najlepšou podporou AI; autor JavaScript trochu pozná. Detaily v [06](06_TECHNICKY_NAVRH.md). | 4 |
+| R-14 | Pravidlá majú automatické testy | Zmeny od AI nesmú potichu pokaziť to, čo už fungovalo (NF-14). | 4 |
+| R-15 | Harmonogram na 3 týždne | Termín predmetu ([01, časť 8](01_INICIATIVA.md#8-roadmap)). | 4 |
+| R-16 | ID jazykov, tagov a verzií sú odvodené (kód, názov, karta + jazyk); stav karty a priečinok sa neukladajú | Synchronizácia nesmie vytvárať duplicity ani rozbiť stav karty (P-01, P-12). | 5 |
+| R-17 | Karta opúšťa Inbox až s dvoma verziami | Karta s jedným jazykom sa nedá precvičovať a mimo Inboxu by sa stratila (P-01). | 5 |
+| R-18 | Leitner posúva len karty, ktoré sú na rade; opravená odpoveď najviac do priečinka 4 | Precvičovanie navyše nesmie skracovať opakovanie a horšia odpoveď nesmie byť výhodnejšia (P-11). | 5 |
+| R-19 | P-03 doplnené: čo je diakritika, ß ako ss, zoznamy členov, preklep podľa dĺžky slova, interpunkcia | Pravidlo musí byť jednoznačné pre kód aj testy. | 5 |
+| R-20 | Synchronizačný súbor sa na Androide zdieľa ako `.txt` | Chrome nedovolí zdieľať `.json`. | 5 |
+| R-21 | Must = odovzdanie; Should a Could až po odovzdaní | Jedna jasná hranica namiesto „minima“ a „verzie 1“ ([04](04_USER_STORIES.md)). | 5 |
+| R-22 | Jazyk označuje skratka a farba, nie vlajka | Windows nezobrazuje emoji vlajok. | 5 |
+| R-23 | Dlhý zoznam sa vykresľuje virtualizovane; poradie jazykov sa mení šípkami | Plynulosť pri 5 000 kartách (NF-02) bez knižnice na ťahanie. | 5 |
+| R-24 | Režim vývojára s ukážkovými dátami a posunom dňa | Leitner sa dá otestovať a na obhajobe ukázať bez čakania 15 dní (US-8.3). | 5 |
+| R-25 | Práca po behoch; pravidlo vzniká tesne pred prvou obrazovkou, ktorá ho potrebuje | Fáza 1 so všetkými pravidlami naraz bola priveľká na jeden beh a ťažko by sa kontrolovala ([06, časť 11](06_TECHNICKY_NAVRH.md#11-poradie-implementácie)). | 6 |
+| R-26 | Technická sonda v dňoch 1 a 2 a kontrolné body na konci každého týždňa | Plán sa overí na skutočných zariadeniach skôr, než sa na ňom postaví zvyšok. | 6 |
+| R-27 | UI kritériá sú merateľné (kroky, odozva) a overujú ich E2E testy (Playwright); ručne len kritériá označené *(ručne)* | „Najviac 3 sekundy“ sa nedalo zmerať a UI by sa overovalo len ručne (NF-01, NF-05). | 6 |
+| R-28 | iPhone wireframy vyradené; iPhone ostáva len v roadmape | Nie je v rozsahu verzie 1; kratšia dokumentácia. | 6 |
 
 ## 12. Overovacie scenáre
 

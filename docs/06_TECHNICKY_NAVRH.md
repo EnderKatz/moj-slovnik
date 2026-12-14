@@ -51,28 +51,29 @@ Vďaka tomu sa každé pravidlo dá otestovať samostatne, za pár milisekúnd a
 
 ## 2. Technológie
 
-| Oblasť | Voľba | Prečo |
-| --- | --- | --- |
-| Jazyk | **TypeScript** (strict) | JavaScript s kontrolou typov; chyby sa nájdu skôr a AI píše presnejší kód. |
-| UI framework | **React** | Najrozšírenejší, AI ho pozná najlepšie, najviac návodov. |
-| Nástroj na zostavenie | **Vite** | Rýchly vývoj, jednoduchá konfigurácia, výstupom sú statické súbory. |
-| PWA | **vite-plugin-pwa** (Workbox) | Vygeneruje service worker (offline) a manifest (inštalácia, Zdieľať, skratky). |
-| Databáza | **Dexie.js** nad IndexedDB, `dexie-react-hooks` | Jednoduché API, migrácie schémy, obrazovky sa samy obnovia pri zmene dát (`useLiveQuery`). |
-| Komponenty a vzhľad | **MUI** (Material UI) s vlastnou témou | Hotové komponenty (zoznamy, dialógy, spodná lišta…); téma približne podľa Material Design 3. |
-| Dlhé zoznamy | **@tanstack/react-virtual** | Vykreslí len viditeľné riadky, takže zoznam s 5 000 kartami sa posúva plynulo aj na mobile (NF-02). |
-| Smerovanie | **React Router** (HashRouter) | Navigácia medzi obrazovkami; hash adresy fungujú na GitHub Pages bez ďalších trikov. |
-| Overenie súborov | **zod** | Bezpečne overí importovaný alebo synchronizačný súbor skôr, než sa niečo zapíše (P-08). |
-| Testy | **Vitest**, `fake-indexeddb` | Rýchle automatické testy pravidiel aj databázy priamo vo Vite. |
-| Kvalita kódu | **ESLint**, **Prettier** | Jednotný štýl, odhalenie chýb ešte pred spustením. |
-| Hosting | **GitHub Pages** + GitHub Actions | Zadarmo, HTTPS (PWA ho vyžaduje), automatické nasadenie po každom pushi. |
+| Oblasť | Voľba | Prečo | Zvažované |
+| --- | --- | --- | --- |
+| Jazyk | **TypeScript** (strict) | chyby sa nájdu skôr, AI píše presnejší kód | JavaScript |
+| UI | **React** | najrozšírenejší, AI ho pozná najlepšie, autor JavaScript trochu pozná | Vue, Svelte |
+| Zostavenie a PWA | **Vite**, **vite-plugin-pwa** (Workbox) | statické súbory bez servera; service worker (offline) a manifest (inštalácia, Zdieľať, skratky) | Next.js (zbytočne zložitý) |
+| Databáza | **Dexie.js** nad IndexedDB, `dexie-react-hooks` | jednoduché API, migrácie, obrazovky sa pri zmene dát samy obnovia (`useLiveQuery`) | čistá IndexedDB, SQLite (WASM), localStorage (malé) |
+| Komponenty | **MUI** s vlastnou témou | hotové komponenty, téma približne podľa Material Design 3 | Material Web, Tailwind |
+| Dlhé zoznamy | **@tanstack/react-virtual** | vykreslí len viditeľné riadky (NF-02) | react-window |
+| Smerovanie | **React Router** (HashRouter) | hash adresy fungujú na GitHub Pages bez ďalších trikov | BrowserRouter |
+| Overenie súborov | **zod** | overí importovaný súbor skôr, než sa niečo zapíše (P-08) | ručné kontroly |
+| Testy pravidiel a databázy | **Vitest**, `fake-indexeddb` | rýchle, priamo vo Vite | Jest |
+| Testy obrazoviek (E2E) | **Playwright**, `@axe-core/playwright` | prekliká appku v prehliadači ako používateľ, počíta kroky, meria odozvu a kontroluje kontrast (časť 10) | Cypress, len ručné testy |
+| Kvalita kódu | **ESLint**, **Prettier** | jednotný štýl, chyby ešte pred spustením | – |
+| Hosting | **GitHub Pages** + GitHub Actions | zadarmo, HTTPS (PWA ho vyžaduje), testy a nasadenie po každom pushi | Netlify, Vercel |
 
-Písmo je systémové (Roboto na Androide, Segoe UI na Windowse). Žiadne písma ani knižnice sa nenačítavajú z cudzích serverov, aby appka fungovala offline a nič neodchádzalo bez akcie používateľa (NF-04). Jazyky sa označujú **skratkou a farbou**, nie emoji vlajkou, lebo Windows vlajky nezobrazuje. Poradie Mojich jazykov sa mení **šípkami hore a dole**, takže netreba knižnicu na ťahanie.
+Písmo je systémové (Roboto na Androide, Segoe UI na Windowse) a nič sa nenačítava z cudzích serverov (NF-04). Jazyky označuje skratka a farba, lebo Windows nezobrazuje vlajky; poradie jazykov sa mení šípkami, takže netreba knižnicu na ťahanie. Ostatné rozhodnutia aj s dôvodmi sú v [denníku v 02](02_SPECIFIKACIA.md#11-denník-rozhodnutí).
 
 ## 3. Štruktúra projektu
 
 ```
 moj-slovnik/
 ├─ docs/                  # dokumentácia 01–06 a wireframy
+├─ e2e/                   # E2E testy hlavných tokov (Playwright)
 ├─ public/                # ikony appky (aj maskable pre Android)
 ├─ extension/             # rozšírenie pre Edge/Chrome (US-2.8, verzia 1)
 ├─ src/
@@ -174,28 +175,27 @@ db.version(1).stores({
 });
 ```
 
-- **Odvodené ID** zabránia duplicitám po synchronizácii: nemčina je na každom zariadení `de`, tag *Chémia* je `chémia` a nemecká verzia karty je `<cardId>:de`.
-- **Stav karty a Leitnerov priečinok sa neukladajú**, počítajú ich funkcie v `src/domain` z verzií a pokusov.
+- **Odvodené ID** ([02, časť 6](02_SPECIFIKACIA.md#6-konceptuálny-dátový-model)): nemčina je na každom zariadení `de`, tag *Chémia* je `chémia` a nemecká verzia karty je `<cardId>:de`.
 - **Zabudované jazyky** sú v `src/data/languages.ts`; do databázy sa jazyk zapíše, až keď ho používateľ pridá medzi Moje jazyky alebo vytvorí vlastný.
 - **Migrácie:** existujúca verzia schémy sa nikdy nemení. Nové *neindexované* pole nepotrebuje novú verziu; nový index alebo prevod dát áno (`db.version(2)`).
 - **Hľadanie:** pri štarte sa z verzií vytvorí v pamäti zoznam normalizovaných textov (bez diakritiky, malými písmenami). Pri 5 000 kartách trvá filtrovanie pár milisekúnd (NF-02).
 
 ## 5. Pravidlá v kóde
 
-Každé pravidlo z [02, časť 7](02_SPECIFIKACIA.md#7-pravidlá-aplikácie) má jedno miesto v kóde a vlastné testy:
+Každé pravidlo z [02, časť 7](02_SPECIFIKACIA.md#7-pravidlá-aplikácie) má jedno miesto v kóde a vlastné testy. Stĺpec *Fáza* hovorí, kedy pravidlo vznikne (časť 11).
 
-| Pravidlo | Súbor | Hlavná funkcia | Testy |
-| --- | --- | --- | --- |
-| P-01 Inbox | `domain/cardStatus.ts` | `cardStatus(versions)` | `cardStatus.test.ts` |
-| P-02 a P-07 Precvičovanie | `domain/practice.ts` | `isPracticable(versions)`, `pickLanguagePair(card, history, filter, random)` | `practice.test.ts` |
-| P-03 Hodnotenie odpovede | `domain/grading.ts` | `gradeAnswer(answer, version, language)` | `grading.test.ts` |
-| P-04 Duplicita | `domain/duplicates.ts` | `findDuplicates(text, languageId, index)` | `duplicates.test.ts` |
-| P-05 Názov karty | `domain/cardTitle.ts` | `cardTitle(card, versions, myLanguages)` | `cardTitle.test.ts` |
-| P-06 Tagy | `domain/tags.ts` | `tagId(name)` | `tags.test.ts` |
-| P-08 Import | `domain/snapshot.ts` | `validateSnapshot(json)` | `snapshot.test.ts` |
-| P-11 Leitner | `domain/leitner.ts` | `leitnerState(attempts, today)` | `leitner.test.ts` |
-| P-12 Zlúčenie | `domain/merge.ts` | `mergeSnapshots(local, incoming)` | `merge.test.ts` |
-| P-13 LLM most | `domain/llmFormat.ts` | `buildLlmPrompt(cards, languages)`, `parseLlmAnswer(text, inboxMap)` | `llmFormat.test.ts` |
+| Pravidlo | Súbor | Hlavná funkcia | Testy | Fáza |
+| --- | --- | --- | --- | --- |
+| P-01 Inbox | `domain/cardStatus.ts` | `cardStatus(versions)` | `cardStatus.test.ts` | 1 |
+| P-04 Duplicita | `domain/duplicates.ts` | `findDuplicates(text, languageId, index)` | `duplicates.test.ts` | 1 |
+| P-05 Názov karty | `domain/cardTitle.ts` | `cardTitle(card, versions, myLanguages)` | `cardTitle.test.ts` | 1 |
+| P-06 Tagy | `domain/tags.ts` | `tagId(name)` | `tags.test.ts` | 1 |
+| P-11 Leitner | `domain/leitner.ts` | `leitnerState(attempts, today)` | `leitner.test.ts` | 1 |
+| P-02 a P-07 Precvičovanie | `domain/practice.ts` | `isPracticable(versions)`, `pickLanguagePair(card, history, filter, random)` | `practice.test.ts` | 5 |
+| P-03 Hodnotenie odpovede | `domain/grading.ts` | `gradeAnswer(answer, version, language)` | `grading.test.ts` | 5 |
+| P-08 Import | `domain/snapshot.ts` | `validateSnapshot(json)` | `snapshot.test.ts` | 6 |
+| P-12 Zlúčenie | `domain/merge.ts` | `mergeSnapshots(local, incoming)` | `merge.test.ts` | 6 |
+| P-13 LLM most | `domain/llmFormat.ts` | `buildLlmPrompt(cards, languages)`, `parseLlmAnswer(text, inboxMap)` | `llmFormat.test.ts` | 7 |
 
 Spoločné pomocné funkcie (normalizácia textu, odstránenie diakritiky, vzdialenosť a rozdiel dvoch textov) sú v `domain/text.ts`.
 
@@ -203,36 +203,13 @@ Spoločné pomocné funkcie (normalizácia textu, odstránenie diakritiky, vzdia
 
 ## 6. Kľúčové algoritmy
 
-### Hodnotenie odpovede (P-03)
-1. Odpoveď aj každý správny tvar sa upravia: `normalize('NFKC')`, orezanie a zlúčenie medzier, odstránenie interpunkcie ¿ ¡ ? ! . , ; : na začiatku a konci, zjednotenie apostrofov a pomlčiek.
-2. Presná zhoda → `correct`.
-3. Zhoda po prevedení na malé písmená a/alebo po odstránení diakritiky → `warning` s dôvodom *veľké písmeno* a/alebo *diakritika*. Diakritika sa odstraňuje **len z latinských písmen**: `normalize('NFD')` a odstránenie kombinovaných znamienok iba za latinským písmenom, plus ß → ss. Japonské a ruské znaky ostávajú nezmenené.
-4. Ak má jazyk zoznam členov: zhoda s tvarom bez člena → `wrong`, dôvod *chýba člen*; iný člen zo zoznamu a inak zhoda → `wrong`, dôvod *zlý člen*.
-5. Inak `wrong`; ak je Levenshteinova vzdialenosť od najbližšieho tvaru ≤ 1 (slová do 5 znakov) alebo ≤ 2 (dlhšie), dôvod *preklep*. Vráti sa aj najbližší tvar a rozdiel na zvýraznenie.
+Čo pravidlá robia, je len v [02, časť 7](02_SPECIFIKACIA.md#7-pravidlá-aplikácie). Tu sú iba rozhodnutia o implementácii:
 
-### Stav karty (P-01)
-`cardStatus(versions)` vráti `'inbox'`, ak má karta menej ako dve nezmazané verzie, inak `'processed'`. Pri Inboxe vráti aj dôvod: `'no-language'` alebo `'missing-translation'`.
-
-### Leitnerov systém (P-11)
-1. Pokusy karty sa zoradia podľa času. Začína sa v priečinku 1, karta je na rade.
-2. Pre každý pokus sa zistí, či bola karta v tom čase **na rade** (od poslednej hodnotenej odpovede uplynulo 1, 2, 4, 8 alebo 16 kalendárnych dní podľa priečinka).
-3. **Hodnotená odpoveď** (karta na rade, alebo akákoľvek nesprávna odpoveď) zmení priečinok:
-   - platný výsledok nesprávne → 1,
-   - `correct` z písania, nie opravený → +1, najviac 5,
-   - `warning`, kartička „Vedel som“ alebo opravený pokus → +1, najviac 4; z 5 sa neklesá.
-4. Ostatné pokusy sa len ponechajú v histórii.
-5. Výsledok: `{ box, due, nextDue }` pre zadaný `today`.
-
-### Zlúčenie (P-12)
-1. Pre každú tabuľku sa záznamy spoja podľa `id` (vďaka odvodeným ID sa rovnaký jazyk, tag aj verzia spoja automaticky).
-2. Záznam len na jednej strane sa pridá. Ak je na oboch, vyhrá vyšší `updatedAt`; pri rovnosti vyšší `updatedBy`.
-3. Pokusy sa zjednotia podľa `id`; `corrected` sa spojí logickým ALEBO.
-4. Všetko sa zapíše v **jednej transakcii** (celé alebo nič). Vráti sa súhrn zmien a zoznam možných duplicitných kariet (P-04).
-
-### LLM formát (P-13, [02, časť 8](02_SPECIFIKACIA.md#8-formát-llm-mostu))
-- **Export:** zadanie (Moje jazyky, formát, pravidlo o členoch) + riadky `[n] slovo`. Mapa `n → id karty` sa uloží do `settings`, aby prežila zatvorenie appky.
-- **Import:** najprv sa odstránia „ozdoby“ (bloky ```, `**`, odrážky `-` a `1.`). Každý riadok sa rozdelí podľa `|`; časti v tvare `KÓD: text`, `tagy: …`, `poznámka: …`; tvary podľa `/`. Kódy aj párovanie podľa textu sú bez ohľadu na veľkosť písmen. Neznámy kód alebo nečitateľný riadok = chyba v náhľade, nič sa nezahodí.
-- **Náhľad:** text odpovede je v upraviteľnom poli a náhľad kariet pod ním sa pri každej zmene prepočíta. Chyby sa teda opravujú priamo v texte.
+- **Hodnotenie (P-03):** text sa upraví cez `normalize('NFKC')`. Diakritika sa odstraňuje cez `normalize('NFD')` len pri latinských písmenách (plus ß → ss), takže japonské a ruské znaky ostanú nezmenené. Preklep sa určí Levenshteinovou vzdialenosťou od najbližšieho tvaru; funkcia vráti aj tento tvar a rozdiel na zvýraznenie.
+- **Stav karty (P-01):** `cardStatus(versions)` vráti `'inbox'` alebo `'processed'` a pri Inboxe aj dôvod (`'no-language'`, `'missing-translation'`).
+- **Leitner (P-11):** pokusy karty sa prejdú od najstaršieho; pri každom sa zistí, či bola karta vtedy na rade, a priečinok menia len hodnotené odpovede. Výsledok je `{ box, due, nextDue }` pre zadaný `today`.
+- **Zlúčenie (P-12):** záznamy sa spoja podľa `id`, pri zmene na oboch stranách vyhrá vyšší `updatedAt`, pri rovnosti vyšší `updatedBy`. Pokusy sa zjednotia a `corrected` sa spojí logickým ALEBO. Zápis prebehne v jednej transakcii.
+- **LLM formát (P-13):** mapa `n → id karty` sa ukladá do `settings`. Pred čítaním sa odstránia ozdoby (bloky ```, `**`, odrážky), riadok sa delí podľa `|`, časti `KÓD: text`, `tagy: …`, `poznámka: …` a tvary podľa `/` ([02, časť 8](02_SPECIFIKACIA.md#8-formát-llm-mostu)).
 
 ## 7. PWA a integrácia so systémom
 
@@ -256,9 +233,8 @@ Spoločné pomocné funkcie (normalizácia textu, odstránenie diakritiky, vzdia
 - **Offline:** service worker uloží celú appku do vyrovnávacej pamäte. Pri novej verzii appka ponúkne **Obnoviť**, nikdy sa sama nereštartuje uprostred kola.
 - **Trvalé úložisko:** po uložení prvej karty appka požiada prehliadač o `navigator.storage.persist()`.
 - **Späť na Androide:** každé okno (Quick Add, dialóg, náhľad) pridá záznam do histórie. Systémové Späť ho zavrie; uprostred kola sa najprv opýta „Ukončiť kolo?“ (hook `useBackToClose`).
-- **Klávesové skratky na PC:** podľa [05, časť 7](05_UI_A_OBRAZOVKY.md#7-klávesové-skratky-počítač) (hook `useShortcuts`, nereaguje počas písania do poľa).
-- **Schránka:** „Kopírovať pre LLM“ používa `navigator.clipboard.writeText`. Odpoveď z LLM sa vkladá do textového poľa (Ctrl+V alebo podržaním), takže netreba povolenie na čítanie schránky.
-- **Rozloženie na PC:** pri odovzdaní bočný panel a obsah v jednom strednom stĺpci; zoznam a detail vedľa seba sú cieľ verzie 1.
+- **Klávesové skratky na PC:** podľa [05, časť 7](05_UI_A_OBRAZOVKY.md#7-klávesové-skratky-počítač) (hook `useShortcuts`).
+- **Schránka:** „Kopírovať pre LLM“ používa `navigator.clipboard.writeText`; odpoveď z LLM sa vkladá do textového poľa, takže netreba povolenie na čítanie schránky.
 
 ## 8. Súbory a synchronizácia
 
@@ -292,56 +268,107 @@ Export aj synchronizácia používajú **ten istý obsah** s celým slovníkom:
 
 | Úroveň | Čo | Nástroj | Kedy |
 | --- | --- | --- | --- |
-| **Testy pravidiel** | všetky funkcie v `src/domain` (časť 5) | Vitest | pri každej story, pred každým commitom |
-| **Testy databázy** | repozitáre, migrácie, import a zlúčenie | Vitest + fake-indexeddb | pri zmenách v `src/db` |
-| **Ručné testy** | akceptačné kritériá v [04](04_USER_STORIES.md) a scenáre A až H v [02](02_SPECIFIKACIA.md#12-overovacie-scenáre) | Android (Chrome), Windows (Edge) | po každej fáze a pred odovzdaním |
-| **Test s ľuďmi a meranie** | NF-05 (3 ľudia bez návodu), NF-01 (stopky) | ručne | fáza 8 |
-| **Automaticky na GitHube** | testy a zostavenie pri každom pushi | GitHub Actions | stále; pri chybe sa appka nenasadí |
+| **Testy pravidiel** | funkcie v `src/domain` (časť 5) | Vitest | v behu s pravidlom |
+| **Testy databázy** | repozitáre, migrácie, import a zlúčenie (NF-09, NF-12) | Vitest + fake-indexeddb | pri zmenách v `src/db` |
+| **E2E testy** | hlavné toky (tabuľka nižšie): počet krokov a odozva (NF-01, NF-02, NF-05), offline (NF-03), žiadne požiadavky mimo appky (NF-04), veľkosť prvkov a kontrast (NF-06) | Playwright v Chromiu, rozmer telefónu aj PC | od fázy 3, v behu, ktorý tok mení |
+| **Ručne na zariadení** | len kritériá označené *(ručne)* v [04](04_USER_STORIES.md) a scenáre A až H v [02](02_SPECIFIKACIA.md#12-overovacie-scenáre) | Android (Chrome), Windows (Edge) | na konci fázy a v deň 20 |
+| **Test s ľuďmi** | NF-05: 3 úlohy, 3 ľudia, ktorí appku nepoznajú | ručne | deň 20 |
+| **Na GitHube** | lint, Vitest, zostavenie, E2E na zostavenej appke | GitHub Actions | pri každom pushi; pri chybe sa appka nenasadí |
+
+**E2E toky:**
+
+| Tok | Čo test overí | Fáza |
+| --- | --- | --- |
+| Quick Add | ťuknutie na **+**, slovo, Enter; okno je pripravené a slovo uložené, každé do 0,5 s (NF-01); viac slov za sebou, duplicita, **Späť** | 3 |
+| Zdieľanie | adresa `./?text=Ferrum`, akú pošle Zdieľať, uloží slovo do Inboxu aj offline | 3 |
+| Spracovanie Inboxu | otvoriť slovo, zvoliť jazyk, pridať preklad, **Uložiť a ďalšie**; karta prejde do slovníka (P-01) | 3 |
+| Slovník | pri 5 000 kartách nájde *zelezo* kartu *železo* do 1 s a v stránke je najviac 50 riadkov (NF-02) | 4 |
+| Kolo precvičovania | **Začať**, odpoveď, vyhodnotenie (P-03), oprava, výsledok; každá hlavná akcia na 2 ťuknutia (NF-05) | 5 |
+| Export a import | stiahnutie súboru, import so zlúčením, odmietnutie pokazeného súboru (P-08) | 6 |
+| LLM most | kopírovanie do schránky, vloženie, oprava v texte, uloženie (P-13) | 7 |
 
 Zásady:
-- **Každý príklad z dokumentácie je aj test.** Príklady pri pravidlách v 02 a časti *Príklad* v 04 sa prepíšu do testov.
+- **Každý príklad z dokumentácie je aj test** (príklady pri pravidlách v 02 a časti *Príklad* v 04).
 - **Pri oprave chyby najprv test,** ktorý chybu zachytí, potom oprava.
-- Neautomatizujeme testy každého tlačidla; UI sa overuje ručne podľa 04.
+- **Každé kritérium v 04 overuje automatický test** okrem kritérií označených *(ručne)*. Tie potrebujú skutočné zariadenie: ponuku Zdieľať a inštaláciu na Androide, klávesnicu, panel úloh na Windowse.
+- **Časy sa merajú na zostavenej appke** (`npm run preview`). Limit z 02 sa bez zápisu do 02 nezvyšuje, aby sa spomalenie prejavilo ako chyba.
 
-Ukážka testov pre hodnotenie odpovede (P-03):
+Ukážka testu pravidla a testu toku:
 
 ```ts
+// pravidlo P-03 (Vitest)
 it('chýbajúci člen je chyba', () => {
   expect(gradeAnswer('Apfel', derApfel, german)).toMatchObject({ result: 'wrong', reason: 'missing-article' });
 });
-it('veľké písmeno je len upozornenie', () => {
-  expect(gradeAnswer('der apfel', derApfel, german)).toMatchObject({ result: 'warning', reason: 'case' });
-});
-it('diakritika je len upozornenie', () => {
-  expect(gradeAnswer('zelezo', zelezo, slovak)).toMatchObject({ result: 'warning', reason: 'diacritics' });
-});
 it('japonské znamienko nie je diakritika', () => {
   expect(gradeAnswer('かき', gaki, japanese)).toMatchObject({ result: 'wrong' });
+});
+
+// tok Quick Add, NF-01 (Playwright)
+test('ťuknutie, slovo, Enter', async ({ page }) => {
+  await page.goto('./');
+  let start = Date.now();
+  await page.getByRole('button', { name: 'Pridať slovo' }).click();
+  await expect(page.getByRole('textbox', { name: 'Nové slovo' })).toBeFocused();
+  expect(Date.now() - start).toBeLessThan(500);
+  await page.keyboard.type('Ferrum');
+  start = Date.now();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Ferrum uložené do Inboxu')).toBeVisible();
+  expect(Date.now() - start).toBeLessThan(500);
 });
 ```
 
 ## 11. Poradie implementácie
 
-Tri týždne do odovzdania ([01, časť 8](01_INICIATIVA.md#8-roadmap)). **Deň** znamená jeden pracovný blok (zhruba 3 až 4 hodiny); víkendy a iné predmety plán posunú, preto je na konci rezerva a poistka.
+Tri týždne do odovzdania ([01, časť 8](01_INICIATIVA.md#8-roadmap)). **Deň** je jeden pracovný blok (zhruba 3 až 4 hodiny); víkendy a iné predmety plán posunú, preto je na konci rezerva a poistka.
 
-Najprv vzniknú **všetky pravidlá ako čisté funkcie s testami** (fáza 1). Neskoršie obrazovky ich už len používajú, takže sa dá každá story dokončiť a odškrtnúť v čase, keď sa robí.
+**Práca po behoch.** Beh je jedna úloha pre AI asistenta: jedno pravidlo alebo jedna story (väčšia story aj na viac behov), jej testy a commit. V behu sa číta len to, čo treba ([CLAUDE.md](../CLAUDE.md)). Pravidlo vzniká vo vlastnom behu **tesne pred prvou obrazovkou, ktorá ho potrebuje**, takže každá story sa dá dokončiť a odškrtnúť v čase, keď sa robí.
 
-| Dni | Fáza | Stories | Výsledok |
-| --- | --- | --- | --- |
-| 1 | 0 Založenie | US-8.1 | projekt (Vite, TypeScript, MUI, Dexie, Vitest, PWA), repozitár, **nasadenie prázdnej appky na GitHub Pages a inštalácia na telefón hneď prvý deň** |
-| 2–4 | 1 Jadro | US-10.1, US-5.1, US-8.3 | databáza s odvodenými ID a synchronizačnými poľami, zabudované jazyky a Moje jazyky, **pravidlá P-01 až P-13 s testami**, hodiny appky, ukážkové dáta a posun dňa |
-| 5–6 | 2 Slovník | US-1.1 – 1.6 | karty, tvary, tagy, vlastné jazyky, duplicity |
-| 7–8 | 3 Zachytenie | US-2.1 – 2.4, US-2.6, US-6.2 | Quick Add, Inbox, zdieľanie na Androide, inštalácia |
-| 9–10 | 4 Prehliadanie | US-3.1 – 3.4 | virtualizovaný zoznam s prekladmi a počtom naučených, hľadanie, filtre, detail |
-| 11–13 | 5 Precvičovanie | US-4.9, 4.10, 4.1 – 4.3, 4.5 – 4.8, 4.11 | Dnes na zopakovanie, oba režimy, hodnotenie, oprava, výsledok, história, kartičky |
-| 14–15 | 6 Dáta | US-6.3, US-6.4, US-10.2 | export, import so zlúčením, synchronizácia |
-| 16–17 | 7 LLM most | US-9.1, US-9.2 | kopírovanie a vloženie s náhľadom |
-| 18–19 | 8 Doladenie | US-6.1, US-7.1 – 7.3 | offline, prázdne stavy, chyby, rozloženie na PC, skratky |
-| 20 | 8 Overenie | US-8.2 | scenáre A až H na reálnych zariadeniach, test s 3 ľuďmi (NF-05), meranie NF-01 |
-| 21 | – | – | rezerva, príprava na obhajobu (ukážkové dáta, testy, commity po stories) |
-| po odovzdaní | – | US-2.5, 2.7, 2.8, 3.5, 4.4, 5.2, 5.3, 9.3 | zvyšok verzie 1 vrátane PC so zoznamom a detailom vedľa seba |
+| Dni | Fáza | Pravidlá | Stories | Výsledok | Skutočne hotové |
+| --- | --- | --- | --- | --- | --- |
+| 1–2 | 0 Založenie a sonda | – | US-8.1 | projekt, GitHub Actions, nasadenie na GitHub Pages, inštalácia na telefón a PC, technická sonda | – |
+| 3–4 | 1 Jadro | P-01, P-04, P-05, P-06, P-09, P-11 | US-10.1, US-5.1, US-8.3 | databáza s odvodenými ID, hodiny appky, jazyky, ukážkové dáta a posun dňa | – |
+| 5–6 | 2 Slovník | – | US-1.1 – 1.6 | karty, tvary, tagy, vlastné jazyky, duplicity | – |
+| 7–8 | 3 Zachytenie | – | US-2.1 – 2.4, US-2.6, US-6.2 | Quick Add, Inbox, zdieľanie, inštalácia; prvé E2E testy | – |
+| 9–10 | 4 Prehliadanie | – | US-3.1 – 3.4 | zoznam s prekladmi a počtom naučených, hľadanie, filtre, detail | – |
+| 11–13 | 5 Precvičovanie | P-02, P-03, P-07 | US-4.9, 4.10, 4.1 – 4.3, 4.5 – 4.8, 4.11 | oba režimy, hodnotenie, oprava, výsledok, história, kartičky | – |
+| 14–15 | 6 Dáta | P-08, P-10, P-12 | US-6.3, 6.4, 10.2 | export, import so zlúčením, synchronizácia | – |
+| 16–17 | 7 LLM most | P-13 | US-9.1, 9.2 | kopírovanie a vloženie s náhľadom | – |
+| 18–19 | 8 Doladenie | – | US-6.1, US-7.1 – 7.3 | offline, prázdne stavy, chyby, rozloženie na PC, skratky | – |
+| 20 | 8 Overenie | – | US-8.2 | ručné kritériá a scenáre A až H na zariadeniach, test s 3 ľuďmi (NF-05) | – |
+| 21 | – | – | – | rezerva, príprava na obhajobu | – |
+| po odovzdaní | – | – | US-2.5, 2.7, 2.8, 3.5, 4.4, 5.2, 5.3, 9.3 | zvyšok verzie 1 vrátane PC so zoznamom a detailom vedľa seba | – |
 
-**Poistka:** ak je na konci dňa 13 sklz viac ako 3 dni, presunie sa za odovzdanie v tomto poradí: kartičky (US-4.11), úpravy textu v náhľade LLM mostu (ostane len potvrdenie), rozloženie pre PC (ostane mobilné rozloženie na strede obrazovky). Priority v 04 sa vtedy zmenia na Should. Jadro (pravidlá, Inbox, precvičovanie, synchronizácia) sa nepresúva.
+Stĺpec **Skutočne hotové** sa dopĺňa po každej fáze: deň dokončenia a odchýlka od plánu (napr. „deň 9, +1“). Plán sa tak overuje priebežne a sklz je vidieť hneď, nie až na konci.
+
+**Fáza 1 po behoch** (rovnako sa delia aj ostatné fázy):
+1. databáza: schéma, synchronizačné polia, odvodené ID, mazanie len označením (US-10.1, P-09)
+2. hodiny appky a ID zariadenia
+3. jazyky: zabudovaný zoznam a Moje jazyky (US-5.1)
+4. P-01 stav karty
+5. P-04 duplicita a normalizácia textu
+6. P-05 názov karty a P-06 tagy
+7. P-11 Leitner
+8. ukážkové dáta a posun dňa (US-8.3)
+
+**Technická sonda (dni 1 a 2).** Skôr, než sa začnú stavať funkcie, sa na autorovom telefóne a PC overí, že platforma robí to, na čom plán stojí:
+- appka z GitHub Pages sa nainštaluje na Android aj Windows a spustí sa bez siete,
+- text zdieľaný z inej appky (napr. z Chrome) do appky dorazí (`share_target`),
+- súbor `.txt` sa dá z telefónu poslať cez systémové zdieľanie a otvoriť na PC,
+- dáta v IndexedDB prežijú zatvorenie appky aj reštart telefónu.
+
+Ak niečo z toho nefunguje, plán sa upraví hneď (napr. synchronizácia stiahnutím súboru namiesto zdieľania) a rozhodnutie sa zapíše do denníka v 02. Kód sondy je dočasný, neskôr ho nahradia skutočné obrazovky.
+
+**Kontrolné body:**
+
+| Kedy | Čo musí fungovať na telefóne aj PC |
+| --- | --- |
+| koniec 1. týždňa (deň 6) | sonda prešla, pravidlá jadra majú testy, v nainštalovanej appke sa dajú karty vytvoriť, upraviť a zmazať a prežijú reštart |
+| koniec 2. týždňa (deň 13) | celý cyklus: slovo zachytené tlačidlom **+** aj cez Zdieľať prejde Inboxom do slovníka a dá sa precvičiť; E2E testy prvých tokov prechádzajú |
+| deň 20 | všetky stories na odovzdanie, ručné kritériá a scenáre A až H na zariadeniach, test s 3 ľuďmi |
+
+**Poistka:** ak je na kontrolnom bode dňa 13 sklz viac ako 3 dni, presunie sa za odovzdanie v tomto poradí: kartičky (US-4.11), úpravy textu v náhľade LLM mostu (ostane len potvrdenie), rozloženie pre PC (ostane mobilné rozloženie na strede obrazovky). Priority v 04 sa vtedy zmenia na Should. Jadro (pravidlá, Inbox, precvičovanie, synchronizácia) sa nepresúva.
 
 ## 12. Spustenie a nasadenie
 
@@ -350,38 +377,20 @@ Najprv vzniknú **všetky pravidlá ako čisté funkcie s testami** (fáza 1). N
 ```bash
 npm install        # nainštaluje závislosti
 npm run dev        # vývoj na PC: http://localhost:5173
-npm test           # automatické testy
+npm test           # testy pravidiel a databázy (Vitest)
+npm run test:e2e   # E2E testy hlavných tokov (Playwright)
 npm run lint       # kontrola kódu
 npm run build      # zostavenie na nasadenie
 npm run preview    # skúška zostavenej appky
 ```
 
 **Testovanie na telefóne:** funkcie PWA (inštalácia, offline, Zdieľať) fungujú len cez HTTPS alebo `localhost`.
-- **Bežne:** každý push do vetvy `main` spustí GitHub Actions: testy → zostavenie → nasadenie na GitHub Pages. Na telefóne sa otvorí verejná adresa.
+- **Bežne:** každý push do vetvy `main` spustí GitHub Actions: lint a testy → zostavenie → E2E testy → nasadenie na GitHub Pages. Na telefóne sa otvorí verejná adresa.
 - **Ladenie:** telefón pripojený USB káblom, v Chrome na PC `chrome://inspect` → *Port forwarding* `5173 → localhost:5173`. Telefón potom vidí vývojovú verziu ako `localhost`.
 
 **Nastavenie pre GitHub Pages:** `base: '/moj-slovnik/'` vo `vite.config.ts` (názov repozitára).
 
-## 13. Technické rozhodnutia a alternatívy
-
-| Rozhodnutie | Zvažované alternatívy | Prečo takto |
-| --- | --- | --- |
-| React | Vue, Svelte | najrozšírenejší, najlepšia podpora AI, autor JavaScript trochu pozná |
-| TypeScript strict | JavaScript | chyby skôr, presnejší kód od AI |
-| Vite + vite-plugin-pwa | Next.js | statická appka bez servera; Next.js je zbytočne zložitý |
-| Dexie (IndexedDB) | čistá IndexedDB, SQLite (WASM), localStorage | jednoduché API, migrácie, reaktívne dotazy; localStorage je malé a nevhodné na dáta |
-| Odvodené ID pre jazyky, tagy a verzie | náhodné UUID všade | rovnaký záznam z dvoch zariadení je po zlúčení jeden (P-12) |
-| MUI s témou M3 | Material Web, vlastné komponenty, Tailwind | hotové a odladené komponenty pre React |
-| @tanstack/react-virtual | bez virtualizácie, react-window | plynulý zoznam s 5 000 kartami; funguje s ľubovoľnými komponentmi |
-| Šípky na poradie jazykov | knižnica na ťahanie | menej závislostí, ľahšie na mobile aj s klávesnicou |
-| Skratka a farba jazyka | emoji vlajky | Windows vlajky nezobrazuje |
-| HashRouter | BrowserRouter | GitHub Pages nevie presmerovať neznáme adresy na appku |
-| Celý slovník v synchronizačnom súbore | len zmeny (delta) | jednoduchšie a odolnejšie voči chybám |
-| `.txt` pri zdieľaní na Androide | `.json` | Chrome nedovolí zdieľať `.json` |
-| Vitest | Jest | priamo pre Vite, rýchly, rovnaká konfigurácia |
-| GitHub Pages | Netlify, Vercel | zadarmo, rovno pri repozitári, HTTPS |
-
-## 14. Známe obmedzenia
+## 13. Známe obmedzenia
 
 - **Spoločný origin na GitHub Pages:** všetky projekty na `enderkatz.github.io` zdieľajú jeden origin, a teda aj IndexedDB a úložisko. Databáza má preto jedinečný názov `moj-slovnik`; iné vlastné projekty na tej istej adrese by k nej technicky mali prístup.
 - **URL akcie** (`?pridat=`, zdieľanie) vie vyvolať aj iná stránka. Appka vždy len pridá slovo do Inboxu a ukáže ho s možnosťou **Späť**; nič nezmaže ani neodošle.

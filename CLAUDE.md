@@ -6,7 +6,7 @@ Tento súbor si AI asistent (Claude Code) načíta automaticky pri práci na pro
 
 - Osobný viacjazyčný slovník: zachytávanie slov, Inbox, LLM most, precvičovanie s Leitnerovým systémom, ručná synchronizácia PC ↔ mobil.
 - **Webová aplikácia (PWA)** pre Windows (Edge, Chrome) a Android (Chrome), offline, **bez servera** a bez účtu. iPhone až neskôr.
-- Stack: **React + TypeScript (strict), Vite, vite-plugin-pwa, Dexie (IndexedDB), MUI, @tanstack/react-virtual, React Router, zod, Vitest**.
+- Stack: **React + TypeScript (strict), Vite, vite-plugin-pwa, Dexie (IndexedDB), MUI, @tanstack/react-virtual, React Router, zod, Vitest, Playwright**.
 - **Na odovzdanie** sú stories s prioritou Must; Should a Could sa robia až po odovzdaní (docs/04, stĺpec *Kedy*).
 - Autor sa učí programovať a JavaScript/TypeScript trochu pozná.
 
@@ -16,19 +16,21 @@ Tento súbor si AI asistent (Claude Code) načíta automaticky pri práci na pro
 | --- | --- |
 | Čo appka robí a podľa akých pravidiel | [docs/02_SPECIFIKACIA.md](docs/02_SPECIFIKACIA.md), pravidlá P-01 až P-14 sú **len tam** |
 | Kedy je story hotová | [docs/04_USER_STORIES.md](docs/04_USER_STORIES.md), akceptačné kritériá |
-| Ako to má vyzerať | [docs/05_UI_A_OBRAZOVKY.md](docs/05_UI_A_OBRAZOVKY.md) a wireframy (záväzné sú Android a náhľad LLM na PC; 11 ukazuje cieľ verzie 1, iPhone je na neskôr) |
+| Ako to má vyzerať | [docs/05_UI_A_OBRAZOVKY.md](docs/05_UI_A_OBRAZOVKY.md) a wireframy pre Android a PC (11 ukazuje cieľ verzie 1) |
 | Ako je appka postavená | [docs/06_TECHNICKY_NAVRH.md](docs/06_TECHNICKY_NAVRH.md) |
 | Prečo a v akom poradí | [docs/01_INICIATIVA.md](docs/01_INICIATIVA.md) |
+
+**Čo čítať v jednom behu:** tento súbor, story z docs/04 (alebo pravidlo z docs/02, časť 7), pravidlá, na ktoré story odkazuje, jej obrazovku v docs/05 a časť docs/06, ktorej sa beh týka. Celú dokumentáciu naraz nečítaj.
 
 Ak si dokumenty protirečia alebo niečo chýba, **zastav sa a spýtaj sa autora.** Nehádaj.
 
 ## Ako pracujeme
 
-1. **Jedna story naraz** (US-x.y), v poradí podľa [docs/06, časť 11](docs/06_TECHNICKY_NAVRH.md#11-poradie-implementácie), pokiaľ autor nepovie inak.
+1. **Jeden beh = jedna úloha:** jedno pravidlo alebo jedna story (väčšiu story rozdeľ na viac behov), v poradí podľa [docs/06, časť 11](docs/06_TECHNICKY_NAVRH.md#11-poradie-implementácie), pokiaľ autor nepovie inak. Beh končí testami a commitom.
 2. **Najprv krátky plán** (2 až 6 bodov): ktoré súbory zmeníš, aké testy pridáš, čo sa bude overovať ručne. Pri väčšej zmene počkaj na súhlas autora.
-3. **Kód aj testy.** Pravidlo P-xx sa implementuje len v `src/domain` a vždy s testami.
-4. **Kontrola pred ohlásením „hotovo“:** `npm run lint`, `npm test`, `npm run build`. Ak niečo zlyhá, oprav to.
-5. **Záverečné zhrnutie:** čo sa zmenilo, ktoré akceptačné kritériá sú podľa teba splnené, čo musí autor overiť ručne (Android, Windows) a krátke vysvetlenie (časť *Vysvetľovanie*).
+3. **Kód aj testy.** Pravidlo P-xx sa implementuje len v `src/domain` a vždy s testami; zmena hlavného toku dostane alebo upraví E2E test (časť *Testy*).
+4. **Kontrola pred ohlásením „hotovo“:** `npm run lint`, `npm test`, `npm run build` a pri zmene obrazovky `npm run test:e2e`. Ak niečo zlyhá, oprav to.
+5. **Záverečné zhrnutie:** čo sa zmenilo, ktoré akceptačné kritériá pokrývajú testy, ktoré kritériá označené *(ručne)* musí autor overiť na zariadení a krátke vysvetlenie (časť *Vysvetľovanie*).
 6. **Akceptačné kritériá v docs/04 odškrtáva autor** po overení, nie AI.
 7. **Commity sú malé** a začínajú ID story, napr. `US-2.1: okno Quick Add`. Commit a push sa robí na pokyn autora.
 8. **Nič navyše:** funkcie, ktoré nie sú v dokumentácii, nepridávaj. Ak ťa niečo napadne, navrhni to autorovi.
@@ -69,6 +71,7 @@ src/db/           Dexie: schéma, migrácie, repozitáre
 src/services/     export a import, zdieľanie, schránka, URL akcie
 src/hooks/        useBackToClose, useShortcuts…
 src/texts/sk.ts   všetky texty UI
+e2e/              E2E testy hlavných tokov (Playwright)
 extension/        rozšírenie pre Edge a Chrome
 ```
 
@@ -111,12 +114,15 @@ extension/        rozšírenie pre Edge a Chrome
 - Na začiatok súborov s pravidlami P-03, P-11 a P-12 napíš krátke vysvetlenie algoritmu po slovensky, aby ho autor vedel vysvetliť na obhajobe.
 - Testy nezávisia od dnešného dátumu ani od náhody: dátum a náhodný generátor sa odovzdávajú ako parameter (Leitner, Multilanguage).
 - Databáza sa v testoch simuluje cez `fake-indexeddb`.
+- **E2E testy** (Playwright, priečinok `e2e/`) prechádzajú hlavné toky ako používateľ, v rozmere telefónu aj PC: počítajú kroky, merajú odozvu podľa NF-01 a NF-02 a kontrolujú kontrast a veľkosť prvkov (NF-06). Zoznam tokov je v [docs/06, časť 10](docs/06_TECHNICKY_NAVRH.md#10-testovacia-stratégia).
+- Každé kritérium v docs/04 bez značky *(ručne)* musí pokrývať test. Limity časov z docs/02 nezvyšuj.
 
 ## Príkazy
 
 ```bash
 npm run dev       # vývoj: http://localhost:5173
-npm test          # automatické testy
+npm test          # testy pravidiel a databázy (Vitest)
+npm run test:e2e  # E2E testy (Playwright)
 npm run lint      # kontrola kódu
 npm run build     # zostavenie
 npm run preview   # skúška zostavenej appky
